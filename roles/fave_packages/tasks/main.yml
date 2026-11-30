@@ -98,7 +98,6 @@
       - expect
       - fio
       - gettext-base
-      - gh
       - git
       - git-crypt
       - git-extras
@@ -127,6 +126,13 @@
     fave_packages_node_exporter:
       - prometheus-node-exporter
       - prometheus-node-exporter-collectors
+
+# Ubuntu's gh is frozen at an old release, so it comes from GitHub's own
+# repository rather than the package list above.
+- name: Install the GitHub CLI from GitHub's APT repository
+  ansible.builtin.include_role:
+    name: sbates130272.batesste.github_cli
+  when: fave_packages_gh_enable | bool
 
 - name: Install or update uv
   when: fave_packages_uv_enable | bool

@@ -19,11 +19,9 @@
   vars:
     calling_role_path: "{{ git_setup_calling_role_path_fact }}"  # noqa var-naming
 
-- name: Install GitHub CLI
-  ansible.builtin.package:
-    name: gh
-    state: present
-  become: true
+- name: Install GitHub CLI from GitHub's APT repository
+  ansible.builtin.include_role:
+    name: sbates130272.batesste.github_cli
   when:
     - git_setup_install_gh | default(true) | bool
     - not git_setup_unprivileged | default(false) | bool

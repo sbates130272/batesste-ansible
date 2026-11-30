@@ -1,0 +1,7 @@
+---
+trivial:
+  - >-
+    .yamllint - set the octal-values rules ansible-lint requires and
+    ignore the vendored .ansible/, .venv/ and collections/ trees.
+  - >-
+    .gitignore - ignore the antsibull-changelog plugin cache.

@@ -4,7 +4,7 @@ Configure git and GitHub CLI (gh) with personal preferences, GPG signing, and au
 
 ## Features
 
-- Installs GitHub CLI (`gh`)
+- Installs the latest GitHub CLI (`gh`) from GitHub's APT repository (via the `github_cli` role)
 - Configures git editor (emacs)
 - Sets up user name and email
 - Enables GPG commit signing

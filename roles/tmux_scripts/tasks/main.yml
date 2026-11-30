@@ -15,12 +15,18 @@
   vars:
     calling_role_path: "{{ tmux_scripts_calling_role_path_fact }}"  # noqa var-naming
 
+# The inventory sets ansible_become for every host, which overrides the
+# become keyword, so these tasks also clear it as a task var.  Otherwise
+# ~ is root's home and the scripts never reach the login user.
 - name: Checkout tmux-scripts
   ansible.builtin.git:
     repo: https://github.com/sbates130272/tmux-scripts.git
     dest: ~/.tmux
     force: "{{ tmux_scripts_force }}"
     version: "{{ tmux_scripts_sha }}"
+  become: false
+  vars:
+    ansible_become: false
   register: tmux_scripts_clone
   failed_when:
     - tmux_scripts_clone.failed
@@ -32,4 +38,7 @@
     dest: ~/.tmux/plugins/tpm
     version: master
     update: true
+  become: false
+  vars:
+    ansible_become: false
   when: tmux_scripts_tpm_enable | default(true) | bool

@@ -1,8 +1,16 @@
 ---
 extends: relaxed
+# Vendored or generated trees (all gitignored), not this repo's YAML.
+ignore: |
+  .ansible/
+  .venv/
+  collections/
 rules:
   line-length:
     max: 160
     level: warning
   comments:
     min-spaces-from-content: 1
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true

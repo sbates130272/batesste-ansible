@@ -1,0 +1,12 @@
+---
+bugfixes:
+  - >-
+    playbooks/dotfiles/deploy.yml - deploy the dotfiles to the login
+    user instead of root. The inventory-wide ansible_become made the
+    play gather facts as root, so the checkout and stow links landed
+    in /root. The play now clears ansible_become and keeps it only for
+    the prerequisite package install.
+  - >-
+    tmux_scripts - clone tmux-scripts and TPM into the login user's
+    ~/.tmux instead of /root/.tmux when the inventory sets
+    ansible_become.

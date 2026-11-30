@@ -10,7 +10,7 @@ transaction:
 
 aspell, bmon, build-essential, cmake, driverctl,
 elpa-cmake-mode, elpa-rust-mode, expect, fio, gettext-base,
-gh, git, git-crypt, git-extras, gpg-agent, jq, libaio-dev,
+git, git-crypt, git-extras, gpg-agent, jq, libaio-dev,
 liburing-dev, python-is-python3, python3, python3-jinja2,
 python3-pip, python3-pytest, python3-venv, ripgrep, shellcheck, stow, sysstat, tmux,
 tree, virtiofsd, xfsprogs.
@@ -19,6 +19,10 @@ The enable flags below add emacs-nox, gnuplot, mutt,
 prometheus-node-exporter, prometheus-node-exporter-collectors,
 tmuxinator and linux-generic. `fave_packages_extra_packages`
 adds host-specific packages to the same transaction.
+
+When `fave_packages_gh_enable` is true (the default), the
+`github_cli` role installs `gh` from GitHub's own APT repository
+at the latest release, upgrading Ubuntu's older package.
 
 The role installs `uv` and `uvx` from the latest
 [astral-sh/uv](https://github.com/astral-sh/uv) GitHub
@@ -35,7 +39,8 @@ This requires `fave_packages_uv_enable`.
 `fave_packages_uv_tools` lists additional tools to install for the
 login user via `uv tool install`.  The default includes `pyspelling`
 (spell-checking; requires `aspell` and `aspell-en` from the base
-package list) and `codespell` (source-code spell checking).
+package list), `codespell` (source-code spell checking) and
+`yamllint` (YAML linting against the repo's `.yamllint`).
 Override the list in `host_vars` or `group_vars` to add or remove tools.
 
 uv replaces pipx: the role removes the links pipx left in
@@ -74,13 +79,14 @@ fave_packages_node_exporter_extra_args: ""
 | `fave_packages_ansible_enable` | `true` | Install `ansible`, `ansible-core` and `ansible-lint` via `uv tool install` |
 | `fave_packages_desktop_enable` | `true` | Install `emacs-nox`, `gnuplot`, `mutt` |
 | `fave_packages_extra_packages` | `[]` | Host-specific apt packages, set in `host_vars` or `group_vars` |
+| `fave_packages_gh_enable` | `true` | Install the latest `gh` from GitHub's APT repository via the `github_cli` role |
 | `fave_packages_linux_generic_enable` | `false` | Install `linux-generic` meta-package |
 | `fave_packages_node_exporter_enable` | `true` | Install and configure `prometheus-node-exporter` |
 | `fave_packages_node_exporter_extra_args` | `--collector.wifi` | Extra CLI flags for `prometheus-node-exporter` |
 | `fave_packages_tmuxinator_enable` | `true` | Install `tmuxinator` |
 | `fave_packages_uv_enable` | `true` | Install `uv` and `uvx` from GitHub releases |
 | `fave_packages_uv_system_certs` | `false` | Set `system-certs = true` in the login user's `~/.config/uv/uv.toml`, for hosts behind a TLS-inspecting proxy such as ZScaler |
-| `fave_packages_uv_tools` | `[pyspelling, codespell]` | Extra tools to install for the login user via `uv tool install`; override in `host_vars` or `group_vars` to add or replace |
+| `fave_packages_uv_tools` | `[pyspelling, codespell, yamllint]` | Extra tools to install for the login user via `uv tool install`; override in `host_vars` or `group_vars` to add or replace |
 | `fave_packages_github_api_token` | `$GITHUB_TOKEN` env | Bearer token for GitHub API release lookups (uv) |
 | `fave_packages_apt_sources_cleanup_enable` | `false` | Remove editor backups and package-manager leftovers from `/etc/apt/sources.list.d` and print a warning listing any `*.disabled` source lists, which are kept (the maintain playbook enables it) |
 | `fave_packages_apt_sources_cleanup_patterns` | `*~`, `*.bak`, `*.save`, `*.orig`, `*.distUpgrade`, `*.dpkg-*`, `*.ucf-*` | Glob patterns to remove; `*.list` and `*.sources` files are never removed |
