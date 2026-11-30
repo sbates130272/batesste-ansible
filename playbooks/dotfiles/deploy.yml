@@ -6,6 +6,11 @@
 - name: Deploy dotfiles
   hosts: "{{ targets }}"
   gather_facts: true
+  # The inventory sets ansible_become for every host, which overrides the
+  # become keyword.  Left on, facts are gathered as root, HOME is /root and
+  # the dotfiles land in root's home instead of the login user's.
+  vars:
+    ansible_become: false
 
   pre_tasks:
     - name: Skip dotfiles deploy if disabled for this host
@@ -23,6 +28,8 @@
           - gettext-base
         state: present
       become: true
+      vars:
+        ansible_become: true
       when:
         - ansible_connection != 'local'
         - dotfiles_install_prereqs | default(false)

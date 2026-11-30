@@ -14,9 +14,9 @@
 
 - name: Test the host platform to see if it can support this role
   ansible.builtin.include_role:
-    name: sbates130272.batesste.check_platform
+    name: check_platform
   vars:
-    calling_role_path: "{{ lemonade_setup_calling_role_path_fact }}"
+    calling_role_path: "{{ lemonade_setup_calling_role_path_fact }}"  # noqa var-naming
 
 - name: Validate install method
   ansible.builtin.assert:
@@ -28,7 +28,7 @@
 
 - name: Run rocm_setup role for ROCm backend support
   ansible.builtin.include_role:
-    name: sbates130272.batesste.rocm_setup
+    name: rocm_setup
   when:
     - lemonade_setup_llamacpp_backend == 'rocm'
     - lemonade_setup_run_rocm_setup

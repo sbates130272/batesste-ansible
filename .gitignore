@@ -26,6 +26,9 @@ roles/consul_setup/files/*-key.pem
 # Local ansible-galaxy collection installs (-p collections)
 collections/
 
+# antsibull-changelog plugin cache (regenerated on every run)
+changelogs/.plugin-cache.yaml
+
 # Python __pycache__ folders
 __pycache__/
 

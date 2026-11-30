@@ -9,9 +9,9 @@
 
 - name: Test the host platform to see if it can support this role
   ansible.builtin.include_role:
-    name: sbates130272.batesste.check_platform
+    name: check_platform
   vars:
-    calling_role_path: "{{ rdma_setup_calling_role_path_fact }}"
+    calling_role_path: "{{ rdma_setup_calling_role_path_fact }}"  # noqa var-naming
 
 - name: Perform an update, upgrade and autoremove
   ansible.builtin.apt:
@@ -150,15 +150,37 @@
   ansible.builtin.include_tasks: nicctl.yml
   when: rdma_setup_install_nicctl | bool
 
-- name: Add rdmatop PPA repository
-  ansible.builtin.apt_repository:
-    repo: ppa:crazyguitar/rdmatop
-    state: present
-  become: true
-  # PPA has no resolute (26.04) build yet; skip until it does
+# PPA has no resolute (26.04) build yet; skip until it does
+- name: Add the rdmatop PPA
   when:
     - rdma_setup_install_rdmatop | default(true) | bool
     - ansible_facts['distribution_release'] == 'noble'
+  block:
+    - name: Install the Python library deb822_repository needs
+      ansible.builtin.apt:
+        name: python3-debian
+        state: present
+      become: true
+
+    # signed_by is the PPA's signing key, by fingerprint, from the keyserver.
+    - name: Add rdmatop PPA repository
+      ansible.builtin.deb822_repository:
+        name: crazyguitar-rdmatop
+        types: deb
+        uris: https://ppa.launchpadcontent.net/crazyguitar/rdmatop/ubuntu
+        suites: "{{ ansible_facts['distribution_release'] }}"
+        components: main
+        signed_by: "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x{{ rdma_setup_rdmatop_ppa_fingerprint }}"
+        state: present
+      become: true
+
+    # Earlier releases added the PPA with apt_repository, which wrote this
+    # list file; left in place it would define the same source twice.
+    - name: Remove the rdmatop list file superseded by the deb822 source
+      ansible.builtin.file:
+        path: "/etc/apt/sources.list.d/ppa_crazyguitar_rdmatop_{{ ansible_facts['distribution_release'] }}.list"
+        state: absent
+      become: true
 
 - name: Install rdmatop
   ansible.builtin.package:

@@ -11,7 +11,7 @@
 
 - name: Test the host platform to see if it can support this role
   ansible.builtin.include_role:
-    name: sbates130272.batesste.check_platform
+    name: check_platform
   vars:
     calling_role_path: "{{ docker_setup_calling_role_path_fact }}"  # noqa var-naming
   when: docker_setup_calling_role_path_fact | length > 0
@@ -37,6 +37,7 @@
       - ca-certificates
       - curl
       - gnupg
+      - python3-debian
     state: present
     update_cache: true
   become: true
@@ -76,14 +77,23 @@
   changed_when: false
 
 - name: Add Docker apt repository
-  ansible.builtin.apt_repository:
-    repo: >-
-      deb [arch={{ dpkg_arch.stdout }}
-      signed-by=/etc/apt/keyrings/docker.gpg]
-      https://download.docker.com/linux/ubuntu
-      {{ ansible_facts['distribution_release'] }} stable
-    filename: docker
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/ubuntu
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: stable
+    architectures: "{{ dpkg_arch.stdout }}"
+    signed_by: /etc/apt/keyrings/docker.gpg
     state: present
+  become: true
+
+# Earlier releases of this role wrote a one-line list file; left in place
+# it would define the same source twice.
+- name: Remove the Docker list file superseded by docker.sources
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/docker.list
+    state: absent
   become: true
 
 - name: Install Docker packages

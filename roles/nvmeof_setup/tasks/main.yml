@@ -9,13 +9,13 @@
 
 - name: Test the host platform to see if it can support this role
   ansible.builtin.include_role:
-    name: sbates130272.batesste.check_platform
+    name: check_platform
   vars:
     calling_role_path: "{{ nvmeof_setup_calling_role_path_fact }}"  # noqa var-naming
 
 - name: Discover RDMA interfaces and IPv4 addresses
   ansible.builtin.include_role:
-    name: sbates130272.batesste.rdma_interfaces
+    name: rdma_interfaces
   when: nvmeof_setup_transport == 'rdma'
 
 - name: Alias RDMA interfaces result to role-prefixed variable

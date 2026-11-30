@@ -10,13 +10,13 @@
 
 - name: Test the host platform to see if it can support this role
   ansible.builtin.include_role:
-    name: sbates130272.batesste.check_platform
+    name: check_platform
   vars:
     calling_role_path: "{{ consul_setup_calling_role_path_fact }}"  # noqa var-naming
 
 - name: Add HashiCorp APT repository and GPG key
   ansible.builtin.include_role:
-    name: sbates130272.batesste.hashicorp_repo
+    name: hashicorp_repo
 
 - name: Install packages needed for consul
   ansible.builtin.package:

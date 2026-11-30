@@ -30,6 +30,9 @@ rdma_exporter_exclude_devices: ""
 
 # Optional: install rdmatop RDMA monitoring tool
 rdma_setup_install_rdmatop: true
+# Signing key of ppa:crazyguitar/rdmatop (Launchpad "signing_key_fingerprint").
+# A public key fingerprint, not a secret, hence the secret-scan opt-out.
+rdma_setup_rdmatop_ppa_fingerprint: 54A6211B6657E64BC42666F416D9EBB6B41CEA70  # pre-commit: ignore
 
 # ── nicctl ───────────────────────────────────────────────────────────────────
 # AMD Pensando NIC management tool for Pollara/Salina NICs. Installed from the

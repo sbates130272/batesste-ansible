@@ -1,0 +1,67 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Install the GitHub CLI (gh) from GitHub's own APT repository.  The
+# Ubuntu package is frozen at an old upstream release whose gh pr edit
+# fails on the retired Projects (classic) GraphQL field.
+
+- name: Ensure the APT keyrings directory exists
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+  become: true
+
+# The file is already a binary keyring, so there is no dearmor step.
+# force makes get_url compare against upstream on every run, so a rotated
+# key is picked up; it only reports a change when the content differs.
+- name: Download the GitHub CLI archive keyring
+  ansible.builtin.get_url:
+    url: https://cli.github.com/packages/githubcli-archive-keyring.gpg
+    dest: /etc/apt/keyrings/githubcli-archive-keyring.gpg
+    mode: "0644"
+    force: true
+  become: true
+
+- name: Determine dpkg architecture for the GitHub CLI repo
+  ansible.builtin.command:
+    cmd: dpkg --print-architecture
+  register: github_cli_dpkg_arch
+  changed_when: false
+  check_mode: false
+
+- name: Install the Python library deb822_repository needs
+  ansible.builtin.apt:
+    name: python3-debian
+    state: present
+  become: true
+
+- name: Add the GitHub CLI APT repository
+  ansible.builtin.deb822_repository:
+    name: github-cli
+    types: deb
+    uris: https://cli.github.com/packages
+    suites: stable
+    components: main
+    architectures: "{{ github_cli_dpkg_arch.stdout }}"
+    signed_by: /etc/apt/keyrings/githubcli-archive-keyring.gpg
+    state: present
+  become: true
+
+# Earlier releases of this role wrote a one-line list file; left in place
+# it would define the same source twice.
+- name: Remove the GitHub CLI list file superseded by github-cli.sources
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/github-cli.list
+    state: absent
+  become: true
+
+# latest, not present: a host that already has Ubuntu's gh must be upgraded.
+- name: Install the latest GitHub CLI
+  ansible.builtin.apt:
+    name: gh
+    state: latest  # noqa package-latest
+    update_cache: true
+  become: true

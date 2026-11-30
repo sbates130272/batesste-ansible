@@ -72,6 +72,8 @@ monitoring tool distributed via the `crazyguitar/rdmatop` PPA.
 Variables (defaults in `defaults/main.yml`):
 
 - `rdma_setup_install_rdmatop` – enable installer (default: true)
+- `rdma_setup_rdmatop_ppa_fingerprint` – signing key fingerprint of the
+  PPA, used to fetch its key from the Ubuntu keyserver
 
 Example to disable:
 

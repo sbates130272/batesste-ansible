@@ -12,6 +12,7 @@ fave_packages_node_exporter_extra_args: "--collector.wifi"
 # Per-component enable flags. Set false to skip that component.
 fave_packages_ansible_enable: true         # ansible, ansible-core, ansible-lint via uv
 fave_packages_desktop_enable: true         # emacs-nox, gnuplot, mutt
+fave_packages_gh_enable: true              # gh from GitHub's APT repository (github_cli role)
 fave_packages_linux_generic_enable: false  # linux-generic meta-package (off by default)
 fave_packages_node_exporter_enable: true   # prometheus-node-exporter
 fave_packages_tmuxinator_enable: true      # tmuxinator session layout manager
@@ -55,3 +56,4 @@ fave_packages_extra_packages: []
 fave_packages_uv_tools:
   - pyspelling
   - codespell
+  - yamllint

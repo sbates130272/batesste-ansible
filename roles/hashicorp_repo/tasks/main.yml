@@ -46,13 +46,28 @@
   register: hashicorp_repo_dpkg_arch
   changed_when: false
 
-- name: Add HashiCorp APT repository
-  ansible.builtin.apt_repository:
-    repo: >-
-      deb [arch={{ hashicorp_repo_dpkg_arch.stdout }}
-      signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg]
-      https://apt.releases.hashicorp.com
-      {{ ansible_facts['distribution_release'] }} main
-    filename: hashicorp
+- name: Install the Python library deb822_repository needs
+  ansible.builtin.apt:
+    name: python3-debian
     state: present
+  become: true
+
+- name: Add HashiCorp APT repository
+  ansible.builtin.deb822_repository:
+    name: hashicorp
+    types: deb
+    uris: https://apt.releases.hashicorp.com
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: main
+    architectures: "{{ hashicorp_repo_dpkg_arch.stdout }}"
+    signed_by: /usr/share/keyrings/hashicorp-archive-keyring.gpg
+    state: present
+  become: true
+
+# Earlier releases of this role wrote a one-line list file; left in place
+# it would define the same source twice.
+- name: Remove the HashiCorp list file superseded by hashicorp.sources
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/hashicorp.list
+    state: absent
   become: true
