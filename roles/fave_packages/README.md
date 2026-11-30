@@ -41,6 +41,8 @@ login user via `uv tool install`.  The default includes `pyspelling`
 (spell-checking; requires `aspell` and `aspell-en` from the base
 package list), `codespell` (source-code spell checking) and
 `yamllint` (YAML linting against the repo's `.yamllint`).
+Each tool is then brought up to date with `uv tool upgrade`, so a
+second run reports no change.
 Override the list in `host_vars` or `group_vars` to add or remove tools.
 
 uv replaces pipx: the role removes the links pipx left in

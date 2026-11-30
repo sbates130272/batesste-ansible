@@ -251,15 +251,40 @@
   when:
     - fave_packages_uv_unmanaged_bins.stdout_lines | default([]) | length > 0
 
+# --force only where an executable uv does not manage is in the way; uv
+# leaves an installed tool alone otherwise, so the task stays idempotent.
 - name: Install extra tools for the login user via uv
   ansible.builtin.command:
-    argv: ['uv', 'tool', 'install', '--force', '{{ item }}']
+    argv: >-
+      {{ ['uv', 'tool', 'install']
+         + (['--force']
+            if item in fave_packages_uv_unmanaged_bins.stdout_lines | default([])
+            else [])
+         + [item] }}
   loop: "{{ fave_packages_uv_tools }}"
   become: false
   vars:
     ansible_become: false
   register: fave_packages_uv_tool_install
-  changed_when: fave_packages_uv_tool_install.rc == 0
+  changed_when: >-
+    'already installed' not in
+    fave_packages_uv_tool_install.stdout ~ fave_packages_uv_tool_install.stderr
+  when:
+    - fave_packages_uv_enable | bool
+    - fave_packages_uv_tools | length > 0
+
+# uv tool install never upgrades a tool that is already present.
+- name: Upgrade extra tools for the login user via uv
+  ansible.builtin.command:
+    argv: ['uv', 'tool', 'upgrade', '{{ item }}']
+  loop: "{{ fave_packages_uv_tools }}"
+  become: false
+  vars:
+    ansible_become: false
+  register: fave_packages_uv_tool_upgrade
+  changed_when: >-
+    'Nothing to upgrade' not in
+    fave_packages_uv_tool_upgrade.stdout ~ fave_packages_uv_tool_upgrade.stderr
   when:
     - fave_packages_uv_enable | bool
     - fave_packages_uv_tools | length > 0

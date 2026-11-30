@@ -7,6 +7,11 @@ bugfixes:
     in /root. The play now clears ansible_become and keeps it only for
     the prerequisite package install.
   - >-
+    fave_packages - stop reporting a change on every run for the extra
+    uv tools. They are installed only when missing (forced only over an
+    executable uv does not manage) and then upgraded with uv tool
+    upgrade.
+  - >-
     tmux_scripts - clone tmux-scripts and TPM into the login user's
     ~/.tmux instead of /root/.tmux when the inventory sets
     ansible_become.
