@@ -216,6 +216,46 @@
     - fave_packages_ansible_enable | bool
     - fave_packages_uv_enable | bool
 
+- name: Find extra tool executables present but not managed by uv
+  ansible.builtin.shell:
+    cmd: |
+      managed=$(uv tool list | awk '{print $1}')
+      for t in {{ fave_packages_uv_tools | join(' ') }}; do
+        if [ -f ~/.local/bin/$t ] && ! printf '%s\n' $managed | grep -qx "$t"; then
+          echo "$t"
+        fi
+      done
+  become: false
+  vars:
+    ansible_become: false
+  register: fave_packages_uv_unmanaged_bins
+  changed_when: false
+  when:
+    - fave_packages_uv_enable | bool
+    - fave_packages_uv_tools | length > 0
+
+- name: Warn about executables not managed by uv that will be overwritten
+  ansible.builtin.debug:
+    msg: >-
+      ~/.local/bin/{{ item }} exists but is not managed by uv tool;
+      --force will overwrite it with the uv-managed version.
+  loop: "{{ fave_packages_uv_unmanaged_bins.stdout_lines | default([]) }}"
+  when:
+    - fave_packages_uv_unmanaged_bins.stdout_lines | default([]) | length > 0
+
+- name: Install extra tools for the login user via uv
+  ansible.builtin.command:
+    argv: ['uv', 'tool', 'install', '--force', '{{ item }}']
+  loop: "{{ fave_packages_uv_tools }}"
+  become: false
+  vars:
+    ansible_become: false
+  register: fave_packages_uv_tool_install
+  changed_when: fave_packages_uv_tool_install.rc == 0
+  when:
+    - fave_packages_uv_enable | bool
+    - fave_packages_uv_tools | length > 0
+
 - name: Configure node exporter extra collectors
   ansible.builtin.template:
     src: prometheus-node-exporter.j2
