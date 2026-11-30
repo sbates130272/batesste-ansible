@@ -219,12 +219,14 @@
 - name: Find extra tool executables present but not managed by uv
   ansible.builtin.shell:
     cmd: |
+      set -o pipefail
       managed=$(uv tool list | awk '{print $1}')
       for t in {{ fave_packages_uv_tools | join(' ') }}; do
         if [ -f ~/.local/bin/$t ] && ! printf '%s\n' $managed | grep -qx "$t"; then
           echo "$t"
         fi
       done
+    executable: /bin/bash
   become: false
   vars:
     ansible_become: false
