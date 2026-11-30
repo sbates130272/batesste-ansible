@@ -4,6 +4,53 @@ sbates130272.batesste Release Notes
 
 .. contents:: Topics
 
+v4.1.0
+======
+
+Release Summary
+----------------
+Tooling and fleet-maintenance release. The new ``github_cli`` role installs
+``gh`` from GitHub's own APT repository, every APT source moves from the
+deprecated ``apt_repository`` module to ``deb822_repository``, and the
+maintain plays stop deploying dotfiles and tmux scripts into root's home.
+
+Minor Changes
+--------------
+- ``github_cli`` — new shared role that installs ``gh`` from GitHub's
+  official APT repository (https://cli.github.com/packages) at the latest
+  release. Ubuntu's ``gh`` 2.46.0 fails on ``gh pr edit``.
+- ``fave_packages``, ``git_setup`` — install ``gh`` through the ``github_cli``
+  role instead of the Ubuntu package, upgrading hosts that already have it.
+  ``fave_packages`` gains ``fave_packages_gh_enable`` (default ``true``).
+- ``fave_packages`` — add ``yamllint`` to the default
+  ``fave_packages_uv_tools`` list.
+- ``docker_setup``, ``github_cli``, ``grafana_setup``, ``hashicorp_repo``,
+  ``rdma_setup`` — replace the deprecated ``ansible.builtin.apt_repository``
+  with ``ansible.builtin.deb822_repository``. The sources are written as
+  deb822 ``.sources`` files, ``python3-debian`` is installed for the module,
+  and the ``.list`` files earlier releases wrote are removed.
+- ``rdma_setup`` — add ``rdma_setup_rdmatop_ppa_fingerprint``, the signing key
+  of the rdmatop PPA, used to fetch the key for its deb822 source.
+
+Bugfixes
+---------
+- ``playbooks/dotfiles/deploy.yml`` — deploy the dotfiles to the login user
+  instead of root. The inventory-wide ``ansible_become`` made the play gather
+  facts as root, so the checkout and stow links landed in ``/root``.
+- ``tmux_scripts`` — clone tmux-scripts and TPM into the login user's
+  ``~/.tmux`` instead of ``/root/.tmux`` when the inventory sets
+  ``ansible_become``.
+- ``fave_packages`` — stop reporting a change on every run for the extra uv
+  tools; they are installed only when missing and then upgraded with
+  ``uv tool upgrade``.
+- ``fave_packages`` — upgrade the uv-managed ``ansible``, ``ansible-core`` and
+  ``ansible-lint`` on each run. The controller is skipped while the play runs
+  from that environment.
+- All roles — include ``check_platform``, ``github_cli``, ``hashicorp_repo``,
+  ``rdma_interfaces`` and ``rocm_setup`` by short name instead of the
+  ``sbates130272.batesste`` fully qualified name, so a play run from a
+  checkout no longer picks up a stale installed copy of those roles.
+
 v4.0.0
 ======
 

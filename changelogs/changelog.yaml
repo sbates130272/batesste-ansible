@@ -299,3 +299,50 @@ releases:
     - v2-minor-changes.yml
     - v2-release-summary.yml
     release_date: '2026-11-30'
+  4.1.0:
+    changes:
+      bugfixes:
+      - All roles - include check_platform, github_cli, hashicorp_repo, rdma_interfaces
+        and rocm_setup by short name instead of the sbates130272.batesste fully qualified
+        name. A fully qualified name resolves only through the collections path, so
+        a play run from a checkout picked up a stale installed copy of those roles.
+        Short names resolve to the checkout's roles/ directory there, and to the same
+        collection when the roles are used from an installed one.
+      - fave_packages - stop reporting a change on every run for the extra uv tools.
+        They are installed only when missing (forced only over an executable uv does
+        not manage) and then upgraded with uv tool upgrade.
+      - fave_packages - upgrade the uv-managed ansible, ansible-core and ansible-lint
+        on each run instead of leaving them at the version first installed. The controller
+        is skipped while the play runs from that environment.
+      - playbooks/dotfiles/deploy.yml - deploy the dotfiles to the login user instead
+        of root. The inventory-wide ansible_become made the play gather facts as root,
+        so the checkout and stow links landed in /root. The play now clears ansible_become
+        and keeps it only for the prerequisite package install.
+      - tmux_scripts - clone tmux-scripts and TPM into the login user's ~/.tmux instead
+        of /root/.tmux when the inventory sets ansible_become.
+      minor_changes:
+      - docker_setup, github_cli, grafana_setup, hashicorp_repo, rdma_setup - replace
+        the deprecated ansible.builtin.apt_repository with ansible.builtin.deb822_repository.
+        The sources are now written as deb822 .sources files, python3-debian is installed
+        for the module, and the .list files earlier releases wrote are removed.
+      - fave_packages - add yamllint to the default fave_packages_uv_tools list.
+      - fave_packages, git_setup - install gh through the github_cli role instead
+        of the Ubuntu package, upgrading hosts that already have it. fave_packages
+        gains fave_packages_gh_enable (default true).
+      - github_cli - new shared role that installs gh from GitHub's official APT repository
+        (https://cli.github.com/packages) at the latest release. Ubuntu's gh 2.46.0
+        fails on gh pr edit.
+      - rdma_setup - add rdma_setup_rdmatop_ppa_fingerprint, the signing key of the
+        rdmatop PPA, used to fetch the key for its deb822 source.
+      release_summary: Tooling and fleet-maintenance release. The new github_cli role
+        installs gh from GitHub's own APT repository, every APT source moves from
+        the deprecated apt_repository module to deb822_repository, and the maintain
+        plays stop deploying dotfiles and tmux scripts into root's home.
+    fragments:
+    - deb822-repository.yml
+    - github_cli.yml
+    - root-home-fixes.yml
+    - short-role-names.yml
+    - v4.1.0-release-summary.yml
+    - yamllint-config.yml
+    release_date: '2026-11-30'
