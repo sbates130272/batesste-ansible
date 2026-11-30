@@ -32,6 +32,12 @@ root, even when the caller or the inventory (`ansible_become`)
 applies `become` to the role.
 This requires `fave_packages_uv_enable`.
 
+`fave_packages_uv_tools` lists additional tools to install for the
+login user via `uv tool install`.  The default includes `pyspelling`
+(spell-checking; requires `aspell` and `aspell-en` from the base
+package list) and `codespell` (source-code spell checking).
+Override the list in `host_vars` or `group_vars` to add or remove tools.
+
 uv replaces pipx: the role removes the links pipx left in
 `~/.local/bin`, removes `~/.local/share/pipx`, and removes the apt `pipx`, `ansible`,
 `ansible-core` and `ansible-lint` packages. On the controller
@@ -74,6 +80,7 @@ fave_packages_node_exporter_extra_args: ""
 | `fave_packages_tmuxinator_enable` | `true` | Install `tmuxinator` |
 | `fave_packages_uv_enable` | `true` | Install `uv` and `uvx` from GitHub releases |
 | `fave_packages_uv_system_certs` | `false` | Set `system-certs = true` in the login user's `~/.config/uv/uv.toml`, for hosts behind a TLS-inspecting proxy such as ZScaler |
+| `fave_packages_uv_tools` | `[pyspelling, codespell]` | Extra tools to install for the login user via `uv tool install`; override in `host_vars` or `group_vars` to add or replace |
 | `fave_packages_github_api_token` | `$GITHUB_TOKEN` env | Bearer token for GitHub API release lookups (uv) |
 | `fave_packages_apt_sources_cleanup_enable` | `false` | Remove editor backups and package-manager leftovers from `/etc/apt/sources.list.d` and print a warning listing any `*.disabled` source lists, which are kept (the maintain playbook enables it) |
 | `fave_packages_apt_sources_cleanup_patterns` | `*~`, `*.bak`, `*.save`, `*.orig`, `*.distUpgrade`, `*.dpkg-*`, `*.ucf-*` | Glob patterns to remove; `*.list` and `*.sources` files are never removed |

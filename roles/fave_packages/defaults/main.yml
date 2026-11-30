@@ -48,3 +48,10 @@ fave_packages_github_api_token: "{{ lookup('env', 'GITHUB_TOKEN') | default('') 
 # Host-specific extra apt packages to install alongside the base set.
 # Set in host_vars or group_vars; the default installs nothing extra.
 fave_packages_extra_packages: []
+
+# Extra uv tools to install for the login user alongside ansible.
+# Each entry is a bare package name passed to uv tool install.
+# pyspelling needs aspell (in fave_packages_base); codespell is standalone.
+fave_packages_uv_tools:
+  - pyspelling
+  - codespell

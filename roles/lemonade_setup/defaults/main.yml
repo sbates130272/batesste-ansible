@@ -3,12 +3,12 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-# Installation method: "deb", "source", or "snap"
+# Installation method: "deb" or "source"
 lemonade_setup_install_method: "deb"
 
 # apt state for lemonade-server (deb install method).  "latest" upgrades
 # to each new PPA release and restarts lemond; set "present" to leave an
-# installed version alone.  The snap method follows snapd's own refresh.
+# installed version alone.
 lemonade_setup_package_state: "latest"
 
 # API authentication.  Both keys are written to
@@ -73,6 +73,12 @@ lemonade_setup_tailscale_https_port: 13305
 # deb install: PPA signing key (fetched over HTTPS to avoid HKP proxy blocks)
 lemonade_setup_ppa_key_url: >-
   https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x881CF4B40B0BFA288D6776E83BF36CFA0BD50AEC
+
+# Fallback suite map for the lemonade-team Launchpad PPA.
+# When the PPA has not yet published builds for a release, map it to the
+# nearest older one.  Remove entries once the PPA publishes native builds.
+lemonade_setup_deb_ppa_suite_fallback_map:
+  stonking: resolute
 
 # Source-build specific settings
 lemonade_setup_source_repo: "https://github.com/lemonade-sdk/lemonade.git"

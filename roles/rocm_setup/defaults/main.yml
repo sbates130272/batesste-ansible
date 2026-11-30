@@ -38,6 +38,7 @@ rocm_setup_therock_keyring_path: /etc/apt/keyrings/amdrocm.gpg
 rocm_setup_therock_repo_path_map:
   noble: core/packages/ubuntu2404
   resolute: core/packages/ubuntu2604
+  stonking: core/packages/ubuntu2604
 
 # The version of ROCm to install (legacy stream only). Set to latest to
 # auto-detect via the rocm-latest script.
@@ -201,6 +202,7 @@ rocm_setup_metrics_exporter_version: latest
 # which are binary-compatible and have no declared apt dependencies.
 rocm_setup_metrics_exporter_dist_fallback_map:
   resolute: noble
+  stonking: noble
 rocm_setup_metrics_exporter_repo_uri: >-
   https://{{ rocm_setup_repo_base_url }}/device-metrics-exporter/apt/{{
   rocm_setup_metrics_exporter_version }}

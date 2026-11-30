@@ -21,10 +21,10 @@
 - name: Validate install method
   ansible.builtin.assert:
     that:
-      - lemonade_setup_install_method in ['deb', 'source', 'snap']
+      - lemonade_setup_install_method in ['deb', 'source']
     fail_msg: >-
       lemonade_setup_install_method must be one of:
-      deb, source, snap (got '{{ lemonade_setup_install_method }}')
+      deb, source (got '{{ lemonade_setup_install_method }}')
 
 - name: Run rocm_setup role for ROCm backend support
   ansible.builtin.include_role:
@@ -40,10 +40,6 @@
 - name: Install lemonade-server from source
   ansible.builtin.include_tasks: install-source.yml
   when: lemonade_setup_install_method == 'source'
-
-- name: Install lemonade-server via snap
-  ansible.builtin.include_tasks: install-snap.yml
-  when: lemonade_setup_install_method == 'snap'
 
 - name: Remove legacy lemonade artifacts
   ansible.builtin.include_tasks: cleanup-legacy.yml
