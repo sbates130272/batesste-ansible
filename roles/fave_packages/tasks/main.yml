@@ -222,6 +222,25 @@
     - fave_packages_ansible_enable | bool
     - fave_packages_uv_enable | bool
 
+# uv tool install never upgrades a tool that is already present.  The
+# controller is skipped while the play runs from that same environment:
+# replacing ansible's files under a running play can break later tasks.
+- name: Upgrade ansible and ansible-lint for the login user via uv
+  ansible.builtin.command:
+    argv: ['uv', 'tool', 'upgrade', 'ansible']
+  become: false
+  vars:
+    ansible_become: false
+  register: fave_packages_uv_ansible_upgrade
+  changed_when: >-
+    'Nothing to upgrade' not in
+    fave_packages_uv_ansible_upgrade.stdout ~ fave_packages_uv_ansible_upgrade.stderr
+  when:
+    - fave_packages_ansible_enable | bool
+    - fave_packages_uv_enable | bool
+    - not (ansible_connection == 'local'
+           and '/uv/tools/' in ansible_playbook_python)
+
 - name: Find extra tool executables present but not managed by uv
   ansible.builtin.shell:
     cmd: |

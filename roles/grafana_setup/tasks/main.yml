@@ -21,6 +21,7 @@
       - software-properties-common
       - wget
       - curl
+      - python3-debian
     state: present
     update_cache: true
   become: true
@@ -41,12 +42,22 @@
   become: true
 
 - name: Add Grafana repository
-  ansible.builtin.apt_repository:
-    repo: >-
-      deb [signed-by=/usr/share/keyrings/grafana-archive-keyring.gpg]
-      https://apt.grafana.com stable main
+  ansible.builtin.deb822_repository:
+    name: grafana
+    types: deb
+    uris: https://apt.grafana.com
+    suites: stable
+    components: main
+    signed_by: /usr/share/keyrings/grafana-archive-keyring.gpg
     state: present
-    filename: grafana
+  become: true
+
+# Earlier releases of this role wrote a one-line list file; left in place
+# it would define the same source twice.
+- name: Remove the Grafana list file superseded by grafana.sources
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/grafana.list
+    state: absent
   become: true
 
 - name: Install Grafana (latest available)

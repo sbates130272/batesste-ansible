@@ -35,6 +35,8 @@ are installed into one `uv tool` environment for the login user, never
 root, even when the caller or the inventory (`ansible_become`)
 applies `become` to the role.
 This requires `fave_packages_uv_enable`.
+Each run then upgrades that environment with `uv tool upgrade`,
+except on the controller while the play is running from it.
 
 `fave_packages_uv_tools` lists additional tools to install for the
 login user via `uv tool install`.  The default includes `pyspelling`

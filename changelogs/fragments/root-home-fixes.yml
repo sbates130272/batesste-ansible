@@ -12,6 +12,11 @@ bugfixes:
     executable uv does not manage) and then upgraded with uv tool
     upgrade.
   - >-
+    fave_packages - upgrade the uv-managed ansible, ansible-core and
+    ansible-lint on each run instead of leaving them at the version
+    first installed. The controller is skipped while the play runs
+    from that environment.
+  - >-
     tmux_scripts - clone tmux-scripts and TPM into the login user's
     ~/.tmux instead of /root/.tmux when the inventory sets
     ansible_become.

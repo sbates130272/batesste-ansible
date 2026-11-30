@@ -15,8 +15,9 @@ Used by `fave_packages` and `git_setup` via `include_role`.
 1. Ensures `/etc/apt/keyrings` exists.
 2. Downloads `githubcli-archive-keyring.gpg` into it (re-checked on every
    run, so a rotated key is picked up).
-3. Adds `/etc/apt/sources.list.d/github-cli.list` for the host's dpkg
-   architecture.
+3. Adds `/etc/apt/sources.list.d/github-cli.sources` (deb822) for the
+   host's dpkg architecture, installing `python3-debian` for the module,
+   and removes the `github-cli.list` earlier releases wrote.
 4. Updates the apt cache and installs `gh` with `state: latest`.
 
 The role needs root and never touches `~/.config/gh`, so existing logins

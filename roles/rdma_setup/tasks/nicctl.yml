@@ -5,20 +5,28 @@
 # packages are installed, then the entry is removed so the host does not carry
 # a stale extra apt source that could fail or pull updates unexpectedly.
 
-- name: Add the AMD Pensando APT source
-  ansible.builtin.apt_repository:
-    repo: >-
-      deb [trusted=yes]
-      {{ rdma_setup_nicctl_repo_base }}/{{ rdma_setup_nicctl_version }}
-      {{ rdma_setup_nicctl_repo_dist }} main
+- name: Install the Python library deb822_repository needs
+  ansible.builtin.apt:
+    name: python3-debian
     state: present
-    update_cache: true
+  become: true
+
+- name: Add the AMD Pensando APT source
+  ansible.builtin.deb822_repository:
+    name: amd-pensando-nicctl
+    types: deb
+    uris: "{{ rdma_setup_nicctl_repo_base }}/{{ rdma_setup_nicctl_version }}"
+    suites: "{{ rdma_setup_nicctl_repo_dist }}"
+    components: main
+    trusted: true
+    state: present
   become: true
 
 - name: Install nicctl packages
   ansible.builtin.apt:
     name: "{{ rdma_setup_nicctl_packages }}"
     state: present
+    update_cache: true
   become: true
   register: rdma_setup_nicctl_apt_result
   retries: 3
@@ -26,13 +34,9 @@
   until: rdma_setup_nicctl_apt_result is success
 
 - name: Remove the AMD Pensando APT source
-  ansible.builtin.apt_repository:
-    repo: >-
-      deb [trusted=yes]
-      {{ rdma_setup_nicctl_repo_base }}/{{ rdma_setup_nicctl_version }}
-      {{ rdma_setup_nicctl_repo_dist }} main
+  ansible.builtin.deb822_repository:
+    name: amd-pensando-nicctl
     state: absent
-    update_cache: false
   become: true
 
 - name: Verify nicctl is executable
