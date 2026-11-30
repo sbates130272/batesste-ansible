@@ -33,6 +33,7 @@ No separate exporter process is required or wanted.
 
 - Ubuntu 24.04 (Noble)
 - Ubuntu 26.04 (Resolute)
+- Ubuntu 26.10 (Stonking) — uses the Resolute PPA suite until native builds are published
 
 ## Installation Methods
 
@@ -40,7 +41,6 @@ No separate exporter process is required or wanted.
 |----------|-------------------------------|
 | `deb`    | Install from the official PPA |
 | `source` | Clone and build with CMake    |
-| `snap`   | Install the snap package      |
 
 The default is `deb`.
 

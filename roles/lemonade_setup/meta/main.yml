@@ -15,6 +15,7 @@ galaxy_info:
       versions:
         - noble
         - resolute
+        - stonking
   galaxy_tags:
     - llm
     - ai

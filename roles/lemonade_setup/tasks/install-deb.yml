@@ -65,7 +65,7 @@
     content: |
       Types: deb
       URIs: https://ppa.launchpadcontent.net/lemonade-team/stable/ubuntu
-      Suites: {{ ansible_facts['distribution_release'] }}
+      Suites: {{ lemonade_setup_deb_ppa_suite_fallback_map[ansible_facts['distribution_release']] | default(ansible_facts['distribution_release']) }}
       Components: main
       Architectures: {{ lemonade_setup_dpkg_arch.stdout }}
       Signed-By: /usr/share/keyrings/lemonade-team.gpg

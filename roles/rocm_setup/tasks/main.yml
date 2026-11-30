@@ -31,14 +31,15 @@
   ansible.builtin.import_tasks:
     file: rocm_pre.yml
 
-- name: Fail early when legacy stream is requested on resolute (26.04)
+- name: Fail early when legacy stream is requested on resolute or later
   ansible.builtin.fail:
     msg: >-
-      repo.radeon.com (legacy stream) does not publish a resolute (Ubuntu 26.04)
-      repository. Use rocm_setup_repo_stream: therock for Ubuntu 26.04 support.
+      repo.radeon.com (legacy stream) does not publish a
+      {{ ansible_facts['distribution_release'] }} (Ubuntu 26.04+) repository.
+      Use rocm_setup_repo_stream: therock for Ubuntu 26.04 and later.
   when:
     - rocm_setup_repo_stream != 'therock'
-    - ansible_facts['distribution_release'] == 'resolute'
+    - ansible_facts['distribution_release'] in ['resolute', 'stonking']
 
 - name: Ensure keyrings directory exists
   ansible.builtin.file:
@@ -101,6 +102,16 @@
   when:
     - rocm_setup_repo_stream == 'therock'
     - rocm_setup_install_kernel_driver or rocm_setup_install_metrics_exporter
+
+- name: Assert this Ubuntu release has a TheRock repo path defined
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution_release'] in rocm_setup_therock_repo_path_map
+    fail_msg: >-
+      Ubuntu '{{ ansible_facts["distribution_release"] }}' is not in
+      rocm_setup_therock_repo_path_map; add it to
+      roles/rocm_setup/defaults/main.yml to enable TheRock support.
+  when: rocm_setup_repo_stream == 'therock'
 
 - name: Write ROCm sources file
   ansible.builtin.template:
