@@ -75,14 +75,13 @@ brew install ansible
 ### Ubuntu 24.04 / 26.04
 
 The `ansible` package in the Ubuntu 24.04 apt repos is outdated. Use
-[pipx](https://pipx.pypa.io/) to install a recent `ansible-core` into an
-isolated environment (pipx itself is installed by the `fave_packages` role):
+[uv](https://docs.astral.sh/uv/) to install a recent `ansible` into an
+isolated tool environment. The `fave_packages` role installs uv and runs
+this same command for the login user:
 
 ```
-sudo apt install pipx
-pipx install ansible-core
-pipx inject ansible-core ansible-lint
-pipx ensurepath
+uv tool install --with-executables-from ansible-core,ansible-lint \
+  --with jmespath ansible
 ```
 
 Or install via pip in the top-level folder for this repo (suitable for CI

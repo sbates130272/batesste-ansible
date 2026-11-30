@@ -4,6 +4,126 @@ sbates130272.batesste Release Notes
 
 .. contents:: Topics
 
+v4.0.0
+======
+
+Release Summary
+----------------
+Fleet maintenance release. ``fave_packages`` moves from pipx to uv and is
+simplified, a minimal therock ROCm install now has a complete layout,
+``rocm_setup`` and ``lemonade_setup`` track the latest upstream releases, and
+the homelan maintain playbook gains upgrade, cleanup and housekeeping steps.
+The major version bump covers a renamed ``lemonade_setup`` variable and the
+removal of pipx by ``fave_packages``.
+
+Breaking Changes / Porting Guide
+---------------------------------
+- ``lemonade_setup`` — ``lemonade_setup_no_broadcast`` is replaced by
+  ``lemonade_setup_broadcast`` (inverted, default ``false``) to match the
+  upstream ``broadcast`` config key.
+- ``fave_packages`` — uv replaces pipx. The role removes the links pipx left
+  in ``~/.local/bin``, the ``~/.local/share/pipx`` directory, and the apt
+  ``pipx``, ``ansible``, ``ansible-core`` and ``ansible-lint`` packages.
+  Reinstall any other pipx-managed tools with ``uv tool install``. On the
+  controller (``ansible_connection: local``) the removals are skipped while
+  the play itself runs from a non-uv ansible.
+- ``rocm_setup`` — ``rocm_setup_package_state`` defaults to ``latest``, so an
+  existing install is upgraded whenever the repo publishes a newer ROCm
+  release. Set it to ``present`` to keep the installed version.
+- ``lemonade_setup`` — ``lemonade_setup_package_state`` defaults to ``latest``,
+  so the deb install method upgrades ``lemonade-server`` to each new PPA
+  release and restarts lemond.
+
+Minor Changes
+--------------
+- ``fave_packages`` — install ``ansible``, ``ansible-core``, ``ansible-lint``
+  and ``jmespath`` into one ``uv tool`` environment for the login user.
+- ``fave_packages`` — add ``gh``, ``jq``, ``shellcheck``, ``python3-jinja2``
+  and ``python3-pytest`` to the base package set.
+- ``fave_packages`` — add ``fave_packages_extra_packages`` (default ``[]``) for
+  host-specific apt packages.
+- ``fave_packages`` — add ``fave_packages_uv_system_certs`` (default
+  ``false``) to set ``system-certs = true`` in the login user's
+  ``~/.config/uv/uv.toml``, for hosts behind a TLS-inspecting proxy.
+- ``fave_packages`` — add opt-in ``fave_packages_apt_sources_cleanup_enable``
+  to remove editor backups and package-manager leftovers from
+  ``/etc/apt/sources.list.d`` and warn about ``*.disabled`` source lists.
+- ``fave_packages`` — install every apt package in one transaction with
+  ``cache_valid_time``, and replace the 13-task uv install with a release
+  lookup, ``uv --version`` and one ``unarchive``.
+- ``rocm_setup`` — on a minimal therock install, register the versionless
+  ``/opt/rocm/{bin,lib,include,llvm,amdgcn,libexec,share}``, ``/opt/rocm/core``
+  and ``/opt/rocm/core-<major>`` paths and the ``/usr/bin`` tool links through
+  ``update-alternatives``, under the names the ``amdrocm-core`` metapackage
+  uses.
+- ``rocm_setup`` — add ``amdrocm-runtime-dev<ver>`` to
+  ``rocm_setup_minimal_packages`` for the HIP headers, and export
+  ``ROCM_PATH`` from ``/etc/profile.d/rocm.sh``.
+- ``rocm_setup`` — add ``rocm_setup_cleanup_stale_prefixes`` (default ``true``)
+  to remove ``/opt/rocm/core-<ver>`` directories that no installed package
+  owns.
+- ``rocm_setup`` — add ``rocm_setup_autoremove_rocm`` and
+  ``rocm_setup_cleanup_stale_dkms`` (both default ``true``) to drop orphaned
+  dependencies after a ROCm install and amdgpu DKMS trees for kernels that
+  are no longer installed.
+- ``rocm_setup`` — install the ``rocm-version`` node-exporter textfile
+  collector (script plus hourly systemd timer), controlled by
+  ``rocm_setup_install_version_collector`` (default ``true``).
+- ``rocm_setup`` — default ``rocm_setup_rocm_cli_channel`` to ``release`` and
+  install ``curl``, ``openssl`` and ``tar`` before running the ROCm-CLI
+  installer.
+- ``maintain`` — the homelan playbook now starts with a safe apt upgrade,
+  warns when a kernel update is installed or waiting on a reboot, ends with
+  an apt autoremove, and no longer excludes ``amd-laptop`` from the lemonade
+  play.
+- ``maintain`` — add a housekeeping play that removes backup copies and
+  dpkg-obsolete conffiles from ``/etc/logrotate.d`` and disables ``openipmi``
+  on hosts without an IPMI device.
+- ``playbooks`` — add ``playbooks/mutt-setup.yml`` to run the ``mutt_setup``
+  role against ``{{ targets }}``.
+- ``galaxy.yml`` — leave ``.ansible``, ``.codespellrc``, ``.yamllint``,
+  ``ansible.cfg`` and any ``roles/*/files/*.deb`` out of the collection
+  artifact.
+
+Bugfixes
+---------
+- ``fave_packages`` — the uv ansible tools were installed into ``/root/.local``
+  and reinstalled on every run when the inventory set ``ansible_become``; the
+  user-level tasks now clear it and report a change from uv's own output.
+- ``fave_packages`` — drop the ``git-email`` logic, which read package facts
+  the role never gathered and so never installed anything.
+- ``rocm_setup`` — the ``rocminfo`` and HIP hello-world checks failed with
+  ``hipcc: command not found`` on a minimal therock install; they now source
+  ``/etc/profile.d/rocm.sh``.
+- ``rocm_setup`` — remove Ubuntu's ``rocminfo`` package on the therock stream
+  and stop the rocm-xio dependency list reinstalling it, so ``rocminfo``
+  resolves to the binary therock ships.
+- ``rocm_setup`` — a minimal therock install now includes
+  ``amdrocm-amdsmi<ver>`` when the metrics exporter is enabled; without it
+  gpuagent could not load ``libamd_smi`` and the exporter crash-looped.
+- ``rocm_setup`` — the ``rocm-version`` collector finds ROCm under the newest
+  ``/opt/rocm/core-<ver>`` prefix, so a minimal therock install no longer
+  reports ``rocm_version_present 0``.
+- ``rocm_setup`` — the ROCm-CLI install reported a change on every run and
+  edited the user's shell profile; it now does neither.
+- ``rocm_setup`` — fix apt breakage from the ``gpuagent-wsl`` package on WSL2:
+  use a repacked ``.deb`` with satisfiable dependencies, check the upstream
+  package with ``apt-get -s install``, and drop ``--force-depends``.
+- ``rocm_setup`` — ``rocm_setup_wsl: rocdxg`` evaluated to ``false`` and
+  silently skipped every WSL task; ``gpuagent-wsl`` also hung before creating
+  its socket because the service lacked ``HSA_ENABLE_DXG_DETECTION=1``.
+- ``lemonade_setup`` — set lemond ``allowed_origins`` so browser requests
+  through ``tailscale serve`` are no longer rejected with 403;
+  ``lemonade_setup_allowed_origins`` lists extra origins.
+- ``lemonade_setup`` — lemond was restarted on every run. The apt sources
+  file is no longer rewritten, the restart is notified only when the server
+  configuration actually changes, and the PPA signing key is fetched only
+  when the keyring is missing.
+- ``check_platform``, ``claude_setup``, ``fave_packages``, ``git_setup``,
+  ``nvmeof_setup``, ``rdma_setup``, ``rocm_setup``, ``tmux_scripts``,
+  ``user_setup`` — add ``| bool`` to ``when`` conditions that use
+  ``default(true)`` or ``default(false)``, so values passed with ``-e`` work.
+
 v3.4.0
 ======
 

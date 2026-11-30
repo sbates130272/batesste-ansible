@@ -1,8 +1,0 @@
-minor_changes:
-  - rocm_setup - add Ubuntu 26.10 (stonking) support via the existing
-    ubuntu2604 TheRock repo path; extend the legacy stream guard to fail
-    on stonking; add an assert for unmapped releases; remove the silent
-    Jinja default fallback from rocm.sources.j2.
-  - lemonade_setup - add Ubuntu 26.10 (stonking) support via a new
-    lemonade_setup_deb_ppa_suite_fallback_map that maps stonking to the
-    resolute PPA suite until native stonking builds are published.
