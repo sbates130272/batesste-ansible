@@ -6,6 +6,6 @@
   tasks:
     - name: Run check_platform with check_platform's own meta as the calling role
       ansible.builtin.include_role:
-        name: sbates130272.batesste.check_platform
+        name: check_platform
       vars:
-        calling_role_path: "{{ playbook_dir }}/.."
+        calling_role_path: "{{ playbook_dir }}/.."  # noqa var-naming

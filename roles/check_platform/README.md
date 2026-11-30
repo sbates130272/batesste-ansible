@@ -37,9 +37,9 @@ automatically:
 
 - name: Test the host platform
   ansible.builtin.include_role:
-    name: sbates130272.batesste.check_platform
+    name: check_platform
   vars:
-    calling_role_path: "{{ calling_role_path_fact }}"
+    calling_role_path: "{{ calling_role_path_fact }}"  # noqa var-naming
 ```
 
 ## Supported Platforms

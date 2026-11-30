@@ -7,5 +7,5 @@
   hosts: "{{ targets }}"
   gather_facts: true
   roles:
-    - role: sbates130272.batesste.mutt_setup
+    - role: mutt_setup
       become: false

@@ -10,7 +10,7 @@
 
 - name: Test the host platform to see if it can support this role
   ansible.builtin.include_role:
-    name: sbates130272.batesste.check_platform
+    name: check_platform
   vars:
     calling_role_path: "{{ fave_packages_calling_role_path_fact }}"  # noqa var-naming
 
@@ -131,7 +131,7 @@
 # repository rather than the package list above.
 - name: Install the GitHub CLI from GitHub's APT repository
   ansible.builtin.include_role:
-    name: sbates130272.batesste.github_cli
+    name: github_cli
   when: fave_packages_gh_enable | bool
 
 - name: Install or update uv
