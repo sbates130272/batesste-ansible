@@ -179,6 +179,8 @@ rocm_setup_run_checks: true
 # independently on machines that have ROCm software installed but no AMD GPU
 # (e.g. build nodes, relay hosts): keep rocm_setup_run_checks: true to still
 # validate package/service state without requiring GPU hardware.
+# The role turns this off for the run when every AMD GPU on the host is
+# bound to vfio-pci or pci-stub, i.e. passed through to a VM.
 rocm_setup_run_gpu_checks: "{{ rocm_setup_run_checks }}"
 
 # GitHub API token for releases/latest lookups. Defaults to GITHUB_TOKEN env var.
