@@ -258,6 +258,7 @@ Each role ships a `README.md` with variables, requirements, and usage notes.
 | [git_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/git_setup/) | Git global config, signing, and dotfiles |
 | [github_cli](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/github_cli/) | Install the GitHub CLI from GitHub's official APT repository (shared utility role) |
 | [github_runner](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/github_runner/) | GitHub Actions self-hosted runner setup |
+| [go_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/go_setup/) | Install Go from the official go.dev tarball |
 | [grafana_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/grafana_setup/) | Grafana, Prometheus, and Node Exporter stack |
 | [hashicorp_repo](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/hashicorp_repo/) | Add HashiCorp APT repository and GPG key (shared utility role) |
 | [kernel_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/kernel_setup/) | Custom kernel build and install |
