@@ -15,6 +15,8 @@ go_setup_install_dir: /usr/local/go
 # Not needed for the go.dev endpoint, but kept for consistency.
 go_setup_github_api_token: "{{ lookup('env', 'GITHUB_TOKEN') | default('') }}"
 
-# Remove stale golang-go / golang-1.* apt packages if found.
-# These conflict with the tarball install and are always outdated.
+# Remove stale Go apt packages if found.  Covers:
+#   golang / golang-go  — Ubuntu's frozen toolchain packages
+#   gccgo-go            — GCC-based Go shim that also installs /usr/bin/go
+# All conflict with or shadow the tarball install.
 go_setup_remove_apt_golang: true
