@@ -72,9 +72,9 @@
 - name: Set a fact for the installed Go version
   ansible.builtin.set_fact:
     go_setup_installed_version: >-
-      {{ go_setup_installed.stdout
-         | regex_search('go([0-9]+\.[0-9]+(?:\.[0-9]+)?)', '\1')
-         | first | default('') }}
+      {{ (go_setup_installed.stdout
+          | regex_search('go[0-9]+\.[0-9]+(?:\.[0-9]+)?') or '')
+         | regex_replace('^go', '') }}
 
 - name: Remove stale Go apt packages that conflict with or shadow the tarball install
   ansible.builtin.apt:

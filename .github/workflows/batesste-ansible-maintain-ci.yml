@@ -107,3 +107,22 @@ jobs:
         env:
           ANSIBLE_ROLES_PATH: ${{ github.workspace }}/roles
           ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/collections:~/.ansible/collections
+
+      - name: Run go_setup against local runner
+        run: |
+          cat > /tmp/test-maintain-go.yml << 'PLAYBOOK'
+          ---
+          - name: Test go_setup (maintain CI)
+            hosts: all
+            gather_facts: true
+            roles:
+              - role: go_setup
+                become: true
+          PLAYBOOK
+          ansible-playbook -v /tmp/test-maintain-go.yml \
+            -i "localhost," \
+            -e "ansible_connection=local" \
+            -e "username=runner"
+        env:
+          ANSIBLE_ROLES_PATH: ${{ github.workspace }}/roles
+          ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/collections:~/.ansible/collections
