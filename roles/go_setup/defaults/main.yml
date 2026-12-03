@@ -1,0 +1,22 @@
+---
+# Copyright (c) Stephen Bates, 2026
+#
+# SPDX-License-Identifier: Apache-2.0
+# defaults file for go_setup
+
+# Leave empty to query go.dev for the latest stable release.
+# Pin to a specific version (e.g. "1.24.3") to lock the fleet.
+go_setup_version: ""
+
+# Where Go is unpacked.  go.dev documentation uses /usr/local/go.
+go_setup_install_dir: /usr/local/go
+
+# GitHub API token for release lookups that happen to go through GitHub.
+# Not needed for the go.dev endpoint, but kept for consistency.
+go_setup_github_api_token: "{{ lookup('env', 'GITHUB_TOKEN') | default('') }}"
+
+# Remove stale Go apt packages if found.  Covers:
+#   golang / golang-go  — Ubuntu's frozen toolchain packages
+#   gccgo-go            — GCC-based Go shim that also installs /usr/bin/go
+# All conflict with or shadow the tarball install.
+go_setup_remove_apt_golang: true

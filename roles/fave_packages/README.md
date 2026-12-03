@@ -11,7 +11,7 @@ transaction:
 aspell, bmon, build-essential, cmake, driverctl,
 elpa-cmake-mode, elpa-rust-mode, expect, fio, gettext-base,
 git, git-crypt, git-extras, gpg-agent, jq, libaio-dev,
-liburing-dev, python-is-python3, python3, python3-jinja2,
+liburing-dev, python-is-python3, python3, python3-argcomplete, python3-jinja2,
 python3-pip, python3-pytest, python3-venv, ripgrep, shellcheck, stow, sysstat, tmux,
 tree, virtiofsd, xfsprogs.
 

@@ -167,6 +167,10 @@ same `wsl-env.sh` path as interactive shells. Set it to `false` to skip the
 HIP compile/run step (for example on hosts without a usable GPU at playbook
 time).
 
+On bare metal the GPU checks are skipped, with a warning, when every AMD GPU
+is bound to `vfio-pci` or `pci-stub` because it is passed through to a VM. A
+GPU with no driver bound still fails the checks.
+
 ## Version Management
 
 The `rocm_setup_rocm_version`, `rocm_setup_amdgpu_version`, and

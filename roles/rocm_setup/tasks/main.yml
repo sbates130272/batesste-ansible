@@ -526,6 +526,43 @@
     file: rocm_rocdxg.yml
   when: rocm_setup_wsl_mode == 'rocdxg'
 
+# A GPU handed to a VM is bound to vfio-pci, so the host has nothing to
+# test.  Only that case is skipped: a GPU with no driver at all still fails
+# the checks, which is how a broken amdgpu-dkms build shows up.
+- name: Read the driver bound to each AMD GPU
+  ansible.builtin.shell:
+    cmd: |
+      for d in /sys/bus/pci/devices/*; do
+        [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] || continue
+        case "$(cat "$d/class")" in 0x03*) ;; *) continue ;; esac
+        [ -L "$d/driver" ] && basename "$(readlink "$d/driver")"
+      done
+      true
+    executable: /bin/bash
+  register: rocm_setup_gpu_drivers
+  changed_when: false
+  check_mode: false
+  when: rocm_setup_run_gpu_checks | bool
+
+- name: Skip the GPU checks while every AMD GPU is passed through to a VM
+  ansible.builtin.set_fact:
+    rocm_setup_run_gpu_checks: false
+  when:
+    - rocm_setup_run_gpu_checks | bool
+    - rocm_setup_gpu_drivers.stdout_lines
+      | intersect(['vfio-pci', 'pci-stub']) | length > 0
+    - "'amdgpu' not in rocm_setup_gpu_drivers.stdout_lines"
+
+- name: Warn that the GPU checks were skipped for a passed-through GPU
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: the AMD GPU on {{ inventory_hostname }} is bound to
+      {{ rocm_setup_gpu_drivers.stdout_lines | unique | join(', ') }}, not
+      amdgpu, so rocminfo and the HIP check were skipped.
+  when:
+    - rocm_setup_gpu_drivers.stdout_lines is defined
+    - not rocm_setup_run_gpu_checks | bool
+
 - name: Run the rocm checks to ensure install worked
   ansible.builtin.import_tasks:
     file: rocm_check.yml

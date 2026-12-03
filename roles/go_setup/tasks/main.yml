@@ -1,0 +1,128 @@
+---
+# Copyright (c) Stephen Bates, 2026
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Install Go from go.dev official tarballs into /usr/local/go.
+# Idempotent: skips the download when the installed version already matches.
+
+- name: Set a fact containing the current roles' path
+  ansible.builtin.set_fact:
+    go_setup_calling_role_path_fact: "{{ role_path }}"
+
+- name: Test the host platform to see if it can support this role
+  ansible.builtin.include_role:
+    name: check_platform
+  vars:
+    calling_role_path: "{{ go_setup_calling_role_path_fact }}"  # noqa var-naming
+
+# go.dev uses amd64/arm64; Ansible facts use x86_64/aarch64.
+- name: Map ansible architecture to Go architecture string
+  ansible.builtin.set_fact:
+    go_setup_arch: >-
+      {{ {'x86_64': 'amd64', 'aarch64': 'arm64'}
+         [ansible_facts['architecture']] | default(ansible_facts['architecture']) }}
+
+# go.dev returns a JSON array ordered newest-first; the first stable entry
+# is the latest stable release.  Filter to linux/<arch> to get sha256.
+- name: Look up the latest stable Go release from go.dev
+  ansible.builtin.uri:
+    url: "https://go.dev/dl/?mode=json"
+    return_content: true
+  register: go_setup_releases
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: go_setup_version | length == 0
+
+- name: Set the target Go version and checksum from go.dev
+  ansible.builtin.set_fact:
+    go_setup_target_version: >-
+      {{ (go_setup_releases.json
+          | selectattr('stable', 'equalto', true)
+          | first).version
+         | regex_replace('^go', '') }}
+    go_setup_target_sha256: >-
+      {{ ((go_setup_releases.json
+           | selectattr('stable', 'equalto', true)
+           | first).files
+          | selectattr('os', 'equalto', 'linux')
+          | selectattr('arch', 'equalto', go_setup_arch)
+          | selectattr('kind', 'equalto', 'archive')
+          | first).sha256 }}
+  when:
+    - go_setup_version | length == 0
+    - go_setup_releases.status | default(0) == 200
+
+- name: Use the pinned version when go_setup_version is set
+  ansible.builtin.set_fact:
+    go_setup_target_version: "{{ go_setup_version }}"
+    go_setup_target_sha256: ""
+  when: go_setup_version | length > 0
+
+- name: Read the installed Go version
+  ansible.builtin.command:
+    cmd: "{{ go_setup_install_dir }}/bin/go version"
+  register: go_setup_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# "go version go1.24.3 linux/amd64" → "1.24.3"
+- name: Set a fact for the installed Go version
+  ansible.builtin.set_fact:
+    go_setup_installed_version: >-
+      {{ (go_setup_installed.stdout
+          | regex_search('go[0-9]+\.[0-9]+(?:\.[0-9]+)?') or '')
+         | regex_replace('^go', '') }}
+
+- name: Remove stale Go apt packages that conflict with or shadow the tarball install
+  ansible.builtin.apt:
+    name:
+      - golang
+      - golang-go
+      - gccgo-go
+    state: absent
+    purge: true
+  become: true
+  when: go_setup_remove_apt_golang | bool
+
+- name: Install or upgrade Go
+  when: go_setup_installed_version != go_setup_target_version
+  block:
+    - name: Remove the existing Go installation before extracting a new one
+      ansible.builtin.file:
+        path: "{{ go_setup_install_dir }}"
+        state: absent
+      become: true
+
+    - name: Download and extract the Go tarball to /usr/local
+      ansible.builtin.unarchive:
+        src: >-
+          https://go.dev/dl/go{{ go_setup_target_version }}.linux-{{ go_setup_arch }}.tar.gz
+        dest: /usr/local
+        remote_src: true
+        owner: root
+        group: root
+      become: true
+
+    - name: Verify the installed version matches the target
+      ansible.builtin.command:
+        cmd: "{{ go_setup_install_dir }}/bin/go version"
+      register: go_setup_verify
+      changed_when: false
+      failed_when: >-
+        'go' + go_setup_target_version not in go_setup_verify.stdout
+
+# /etc/profile.d/ is sourced by all login shells on these hosts.
+# Never touch ~/.bashrc — dotfiles owns that (see feedback_profile_d.md).
+- name: Install /etc/profile.d/go.sh to add Go to PATH
+  ansible.builtin.copy:
+    dest: /etc/profile.d/go.sh
+    content: |
+      # Managed by ansible go_setup role
+      export PATH="$PATH:{{ go_setup_install_dir }}/bin"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true

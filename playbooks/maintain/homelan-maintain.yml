@@ -76,6 +76,13 @@
   roles:
     - role: rocm_setup
 
+- name: Install or update Go (homelan)
+  hosts: homelan
+  gather_facts: true
+  roles:
+    - role: go_setup
+      become: true
+
 - name: Housekeeping (homelan)
   hosts: homelan
   gather_facts: false
