@@ -1,8 +1,0 @@
----
-minor_changes:
-  - >-
-    go_setup - new role that installs Go from the official go.dev tarball
-    into /usr/local/go. Queries go.dev/dl/?mode=json for the latest stable
-    release by default; pin with go_setup_version. Removes stale golang,
-    golang-go, and gccgo-go apt packages on first run. Adds
-    /etc/profile.d/go.sh for PATH. Wired into homelan-maintain.yml.

@@ -346,3 +346,25 @@ releases:
     - v4.1.0-release-summary.yml
     - yamllint-config.yml
     release_date: '2026-11-30'
+  4.2.0:
+    changes:
+      bugfixes:
+      - fave_packages - add ``python3-argcomplete`` as an explicitly installed (non-auto)
+        package. It was previously only an auto-installed dependency of ``pipx``;
+        removing pipx via autoremove silently dropped it and broke tab completion
+        for ``qemu-tool``, ``ktool``, and Ansible commands.
+      minor_changes:
+      - go_setup - new role that installs Go from the official go.dev tarball into
+        /usr/local/go. Queries go.dev/dl/?mode=json for the latest stable release
+        by default; pin with go_setup_version. Removes stale golang, golang-go, and
+        gccgo-go apt packages on first run. Adds /etc/profile.d/go.sh for PATH. Wired
+        into homelan-maintain.yml.
+      - rocm_setup - skip GPU checks when every AMD GPU on the host is bound to vfio-pci
+        or pci-stub (passed through to a VM). amdgpu-bound GPUs still run the full
+        rocminfo and HIP check; a GPU with no driver still fails. Adds ``rocm_setup_run_gpu_checks``
+        default derived from ``rocm_setup_run_checks``.
+    fragments:
+    - fave_packages_argcomplete.yml
+    - go_setup.yml
+    - rocm_setup_passthrough.yml
+    release_date: '2026-12-03'
