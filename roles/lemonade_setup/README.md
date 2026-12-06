@@ -129,11 +129,12 @@ the existing `allowed_origins` setting untouched.
 
 ### llama.cpp Backend
 
-| Variable                            | Default    |
-|-------------------------------------|------------|
-| `lemonade_setup_llamacpp_backend`   | `"rocm"`   |
-| `lemonade_setup_llamacpp_rocm_args` | `""`       |
-| `lemonade_setup_llamacpp_rocm_bin`  | `"latest"` |
+| Variable                              | Default    |
+|---------------------------------------|------------|
+| `lemonade_setup_llamacpp_backend`     | `"rocm"`   |
+| `lemonade_setup_llamacpp_rocm_args`   | `""`       |
+| `lemonade_setup_llamacpp_vulkan_args` | `""`       |
+| `lemonade_setup_llamacpp_rocm_bin`    | `"latest"` |
 
 `lemonade_setup_llamacpp_backend` selects which backend lemond uses at
 runtime. Valid values: `rocm`, `vulkan`, `cpu`, `metal`.
@@ -142,6 +143,15 @@ runtime. Valid values: `rocm`, `vulkan`, `cpu`, `metal`.
 for the ROCm backend. The current fleet-wide value is
 `"-fa on -ctk q8_0 -ctv q8_0"`: enables flash attention and quantized KV
 cache, cutting VRAM ~15% with negligible throughput impact.
+
+`lemonade_setup_llamacpp_vulkan_args` passes extra flags to `llama-server`
+for the Vulkan backend. lemond passes no `-ngl`, so llama.cpp's auto-fit
+chooses the GPU layer count; with a large `lemonade_setup_ctx_size` it can
+leave layers on the CPU. On one 16 GB GPU, Qwen3-14B Q4_0 at the default
+64K context ran at 17.5 tokens/s with the default and 54 tokens/s with
+`"-ngl 99"`. The trade-off of `-ngl 99` is that a model larger than VRAM
+fails to load instead of spilling to the CPU. An empty value leaves
+`llamacpp.vulkan_args` untouched (it does not clear a value set earlier).
 
 `lemonade_setup_llamacpp_rocm_bin` controls which binary build lemond
 uses: `"latest"` takes automatic fixes but risks regressions; a pinned
