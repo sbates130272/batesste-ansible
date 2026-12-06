@@ -146,6 +146,11 @@ cache, cutting VRAM ~15% with negligible throughput impact.
 `lemonade_setup_llamacpp_rocm_bin` controls which binary build lemond
 uses: `"latest"` takes automatic fixes but risks regressions; a pinned
 build ID gives reproducibility. Both hosts are currently on `"latest"`.
+It is only applied when `lemonade_setup_llamacpp_backend` is `rocm`:
+setting `llamacpp.rocm_bin` makes lemond install the ROCm llama.cpp build
+and the TheRock runtime (about 13 GB) synchronously, which is wasted on the
+`vulkan`, `cpu` and `metal` backends and can exceed the `lemonade config set`
+client timeout of 30 s.
 
 When `lemonade_setup_llamacpp_backend == "rocm"` the role runs
 `rocm_setup` first unless `lemonade_setup_run_rocm_setup` is `false`.

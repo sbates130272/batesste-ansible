@@ -47,6 +47,10 @@ lemonade_setup_llamacpp_backend: "rocm"
 lemonade_setup_llamacpp_rocm_args: ""
 
 # Binary selection for the rocm backend: "latest" or a pinned build ID.
+# Only applied when lemonade_setup_llamacpp_backend is "rocm": setting
+# llamacpp.rocm_bin makes lemond install the ROCm llama.cpp build and the
+# TheRock runtime (about 13 GB) inside the config set call, which is
+# unwanted on other backends and can exceed the client's 30 s timeout.
 # "latest" gives automatic fixes but can introduce regressions; a pinned
 # build ID gives reproducibility.  Both hosts are currently on "latest".
 lemonade_setup_llamacpp_rocm_bin: "latest"

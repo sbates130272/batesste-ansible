@@ -141,7 +141,9 @@
       allowed_origins={{ lemonade_setup_allowed_origins_fact | join(',') | quote }}
       {% endif %}
       llamacpp.backend={{ lemonade_setup_llamacpp_backend }}
+      {% if lemonade_setup_llamacpp_backend == 'rocm' %}
       llamacpp.rocm_bin={{ lemonade_setup_llamacpp_rocm_bin }}
+      {% endif %}
       {% if lemonade_setup_llamacpp_rocm_args %}
       llamacpp.rocm_args={{ lemonade_setup_llamacpp_rocm_args | quote }}
       {% endif %}
