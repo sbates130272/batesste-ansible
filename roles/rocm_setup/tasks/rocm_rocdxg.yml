@@ -39,6 +39,7 @@
     executable: /bin/bash
   register: rocm_setup_wsl_win_sdk_precheck
   changed_when: false
+  check_mode: false
   when: rocm_setup_wsl_win_sdk_path | default('') | length == 0
 
 - name: Install Windows SDK on the Windows host via winget
@@ -88,6 +89,7 @@
     executable: /bin/bash
   register: rocm_setup_wsl_win_sdk_shell
   changed_when: false
+  check_mode: false
   when: rocm_setup_wsl_win_sdk_path | default('') | length == 0
 
 - name: Set Windows SDK include path from search
@@ -232,6 +234,7 @@
     executable: /bin/bash
   register: rocm_setup_wsl_gpuagent_pkg_check
   changed_when: false
+  check_mode: false
   failed_when: false
   become: true
   when: rocm_setup_install_metrics_exporter | bool
@@ -267,6 +270,7 @@
     executable: /bin/bash
   register: rocm_setup_wsl_gpuagent_deb_installed
   changed_when: false
+  check_mode: false
   failed_when: false
   when:
     - rocm_setup_install_metrics_exporter | bool

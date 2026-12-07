@@ -1,0 +1,13 @@
+---
+bugfixes:
+  - >-
+    rocm_setup - the role now gets through ansible-playbook --check. The
+    rocm-latest version lookup and the other read-only probes that later
+    tasks depend on run in check mode, so check mode no longer fails on an
+    undefined version or reports changes that a real run would not make
+    (https://github.com/sbates130272/batesste-ansible/issues/319).
+  - >-
+    lemonade_setup - the role now gets through ansible-playbook --check.
+    The PPA signing key download is skipped in check mode, where the
+    keyserver rejects the HEAD probe with 405, and the read-only probes
+    run (https://github.com/sbates130272/batesste-ansible/issues/319).

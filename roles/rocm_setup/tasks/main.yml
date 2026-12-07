@@ -194,6 +194,7 @@
     executable: /bin/bash
   register: rocm_setup_other_stream_installed
   changed_when: false
+  check_mode: false
   become: true
   when: rocm_setup_purge_other_stream | bool
 
@@ -265,6 +266,7 @@
     label: "{{ item.path }}"
   register: rocm_setup_therock_prefix_owners
   changed_when: false
+  check_mode: false
   failed_when: false
 
 - name: Remove therock prefixes left behind by purged releases
@@ -285,6 +287,7 @@
     executable: /bin/bash
   register: rocm_setup_therock_prefix_raw
   changed_when: false
+  check_mode: false
   when: rocm_setup_repo_stream == 'therock'
 
 - name: Set therock install prefix fact
@@ -420,6 +423,7 @@
     cmd: dpkg-divert --list /usr/sbin/update-initramfs
   register: rocm_setup_divert_check
   changed_when: false
+  check_mode: false
   become: true
   when:
     - not rocm_setup_wsl_enabled
@@ -480,6 +484,7 @@
     executable: /bin/bash
   register: rocm_setup_installed_kernels
   changed_when: false
+  check_mode: false
   become: true
   when:
     - not rocm_setup_wsl_enabled

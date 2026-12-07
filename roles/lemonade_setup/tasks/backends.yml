@@ -19,6 +19,7 @@
     LEMONADE_PORT: "{{ lemonade_setup_port }}"
   register: lemonade_setup_backends_status
   changed_when: false
+  check_mode: false
   become: true
   become_user: lemonade
 

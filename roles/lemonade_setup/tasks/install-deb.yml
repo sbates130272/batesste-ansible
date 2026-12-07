@@ -28,7 +28,11 @@
     dest: /etc/apt/keyrings/lemonade-team.asc
     mode: "0644"
   become: true
-  when: not lemonade_setup_keyring_stat.stat.exists
+  # get_url probes with a HEAD request in check mode, which the keyserver
+  # answers with 405.
+  when:
+    - not lemonade_setup_keyring_stat.stat.exists
+    - not ansible_check_mode
 
 - name: Dearmor lemonade-team PPA signing key
   ansible.builtin.command:
@@ -49,6 +53,7 @@
     cmd: dpkg --print-architecture
   register: lemonade_setup_dpkg_arch
   changed_when: false
+  check_mode: false
 
 - name: Remove lemonade-team source files other than the canonical one
   ansible.builtin.command:

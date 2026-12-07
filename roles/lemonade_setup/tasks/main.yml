@@ -107,6 +107,7 @@
     cmd: tailscale status --json
   register: lemonade_setup_ts_status
   changed_when: false
+  check_mode: false
   when: lemonade_setup_tailscale_serve
 
 - name: Build lemond allowed origins list
@@ -142,6 +143,7 @@
   become_user: lemonade
   register: lemonade_setup_config_before
   changed_when: false
+  check_mode: false
   failed_when: false
   no_log: true
 
