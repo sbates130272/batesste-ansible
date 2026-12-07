@@ -44,10 +44,6 @@
 - name: Remove legacy lemonade artifacts
   ansible.builtin.include_tasks: cleanup-legacy.yml
 
-- name: Assert required lemonade backends are installed
-  ansible.builtin.include_tasks: backends.yml
-  when: lemonade_setup_backends | length > 0
-
 - name: Create /etc/lemonade configuration directory
   ansible.builtin.file:
     path: /etc/lemonade
@@ -89,6 +85,22 @@
   notify:
     - Reload systemd
     - Restart lemond
+
+# lemond is started by the package before the auth drop-in exists.  Apply
+# it now so that a failure in any later task cannot leave the service
+# running without API keys.
+- name: Flush handlers to apply lemond auth before talking to it
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for lemond to accept connections
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ lemonade_setup_port }}"
+    timeout: 60
+
+- name: Assert required lemonade backends are installed
+  ansible.builtin.include_tasks: backends.yml
+  when: lemonade_setup_backends | length > 0
 
 - name: Query tailscale node DNS name for allowed origins
   ansible.builtin.command:

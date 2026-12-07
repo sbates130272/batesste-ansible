@@ -79,6 +79,11 @@ Both keys are written to `/etc/lemonade/lemonade-auth.env` (mode `0600`,
 `LEMONADE_API_KEY` gates all inference and model-management endpoints.
 `LEMONADE_ADMIN_API_KEY` additionally covers `/internal/*`.
 
+The package starts lemond before these files exist, so the role writes
+them and restarts lemond before any task that talks to the server
+(backend installs, `lemonade config set`). A failure later in the role
+therefore cannot leave lemond running without API keys.
+
 ### Tailscale serve
 
 | Variable                              | Default   |
