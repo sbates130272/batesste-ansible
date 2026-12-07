@@ -46,6 +46,14 @@ lemonade_setup_llamacpp_backend: "rocm"
 # cache, cutting VRAM usage significantly at negligible throughput cost.
 lemonade_setup_llamacpp_rocm_args: ""
 
+# Extra arguments passed to the llama-server binary for the vulkan backend.
+# lemond passes no -ngl, so llama.cpp's auto-fit decides how many layers go
+# to the GPU; with a large context (lemonade_setup_ctx_size) it can leave
+# layers on the CPU and cut throughput several-fold.  "-ngl 99" offloads
+# every layer, at the cost that a model larger than VRAM then fails to load
+# instead of spilling to the CPU.
+lemonade_setup_llamacpp_vulkan_args: ""
+
 # Binary selection for the rocm backend: "latest" or a pinned build ID.
 # Only applied when lemonade_setup_llamacpp_backend is "rocm": setting
 # llamacpp.rocm_bin makes lemond install the ROCm llama.cpp build and the
