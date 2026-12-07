@@ -170,6 +170,27 @@ client timeout of 30 s.
 When `lemonade_setup_llamacpp_backend == "rocm"` the role runs
 `rocm_setup` first unless `lemonade_setup_run_rocm_setup` is `false`.
 
+### loom Backend
+
+| Variable                           | Default |
+|------------------------------------|---------|
+| `lemonade_setup_loom_args`         | `""`    |
+| `lemonade_setup_loom_memory_check` | `true`  |
+
+`lemonade_setup_loom_args` passes extra flags to the loom backend, for
+example `"--memory_bytes=83000000000"` for its memory budget. An empty
+value leaves `loom.args` untouched.
+
+When the args carry `--memory_bytes`, the role fails if that budget is
+larger than the GPU can map. The ceiling is `rocm_setup_gtt_size_gib`
+when it is set for the host, otherwise the GTT size the running kernel
+reports in `/sys/class/drm/card*/device/mem_info_gtt_total`. A budget
+above the ceiling makes the driver return `RESOURCE_EXHAUSTED` and loom
+exit mid-stream; on a unified-memory host the fix is usually to raise
+`rocm_setup_gtt_size_gib` (see the `rocm_setup` README). Hosts with no
+GTT figure, such as WSL, are not checked. Set
+`lemonade_setup_loom_memory_check: false` to skip the check.
+
 ### Backends
 
 ```yaml

@@ -1,0 +1,45 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Fail when loom is given a larger memory budget than the GPU can map.
+
+- name: Read the GPU-mappable memory the running kernel reports
+  ansible.builtin.shell:
+    cmd: >-
+      set -o pipefail;
+      cat /sys/class/drm/card*/device/mem_info_gtt_total 2>/dev/null
+      | sort -n | tail -1
+    executable: /bin/bash
+  register: lemonade_setup_gtt_live
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Check the loom memory budget fits in GPU-mappable memory
+  ansible.builtin.assert:
+    that:
+      - lemonade_setup_loom_memory_bytes | int <= lemonade_setup_gtt_limit_bytes | int
+    fail_msg: >-
+      loom --memory_bytes={{ lemonade_setup_loom_memory_bytes }}
+      ({{ (lemonade_setup_loom_memory_bytes | int / 1024 ** 3) | round(1) }} GiB)
+      exceeds the {{ (lemonade_setup_gtt_limit_bytes | int / 1024 ** 3) | round(1) }} GiB
+      the GPU on {{ inventory_hostname }} can map
+      ({{ 'rocm_setup_gtt_size_gib' if lemonade_setup_gtt_target_set
+          else 'mem_info_gtt_total' }}).
+      Lower the budget in lemonade_setup_loom_args or raise
+      rocm_setup_gtt_size_gib.
+  vars:
+    lemonade_setup_loom_memory_bytes: >-
+      {{ lemonade_setup_loom_args
+         | regex_search('--memory_bytes[= ]([0-9]+)', '\1') | first }}
+    lemonade_setup_gtt_target_set: >-
+      {{ rocm_setup_gtt_size_gib | default('', true) | string | length > 0 }}
+    lemonade_setup_gtt_limit_bytes: >-
+      {{ (rocm_setup_gtt_size_gib | int * 1024 ** 3)
+         if lemonade_setup_gtt_target_set
+         else lemonade_setup_gtt_live.stdout | trim }}
+  when: >-
+    lemonade_setup_gtt_target_set
+    or lemonade_setup_gtt_live.stdout | trim | length > 0

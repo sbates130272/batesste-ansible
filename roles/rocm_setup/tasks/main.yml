@@ -521,6 +521,17 @@
     - not rocm_setup_wsl_enabled
     - not rocm_setup_skip_reboot
 
+# After the reboot above on purpose: this never reboots a host itself.
+- name: Raise the GPU memory (GTT) limit
+  ansible.builtin.import_tasks:
+    file: gtt.yml
+  vars:
+    rocm_setup_gtt_pages: "{{ rocm_setup_gtt_size_gib | int * 262144 }}"
+    rocm_setup_gtt_on_wsl: >-
+      {{ rocm_setup_wsl_enabled | bool
+         or 'microsoft' in ansible_facts['kernel'] | lower }}
+  when: rocm_setup_gtt_size_gib | default('', true) | string | length > 0
+
 - name: Install ROCDXG WSL bridge and environment
   ansible.builtin.import_tasks:
     file: rocm_rocdxg.yml

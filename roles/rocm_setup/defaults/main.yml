@@ -86,6 +86,21 @@ rocm_setup_purge_other_stream: true
 # Safe to run on every play; only acts when stale trees exist.
 rocm_setup_cleanup_stale_dkms: true
 
+# GPU-mappable memory (GTT) limit in GiB for unified-memory hosts such as
+# Strix Halo, where the kernel default of half of RAM caps the integrated
+# GPU well below what the BIOS gives Linux.  Deliberately undefined: unset
+# means leave the host alone, which is what discrete-GPU hosts need.  Set
+# it in host_vars only.  Applied through a grub drop-in on the kernel
+# command line; takes effect at the next reboot, which the role reports
+# but never performs.  Ignored on WSL.
+# rocm_setup_gtt_size_gib: 120
+
+# A GTT size above 90% of RAM is refused unless this is true.  Guides for
+# 128 GB Strix Halo use 120 GiB, about 98% of what Linux sees.  GTT is a
+# ceiling, not a reservation, but a workload that fills it leaves the
+# rest of the system very little.
+rocm_setup_gtt_allow_above_90_percent: false
+
 # Remove /opt/rocm/core-<ver> directories that no installed package owns.
 # Purging an old therock release leaves them behind with unowned files
 # (Python __pycache__) in them.  Therock stream only.

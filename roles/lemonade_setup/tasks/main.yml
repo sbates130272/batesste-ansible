@@ -122,6 +122,12 @@
       if (lemonade_setup_tailscale_https_port | int) == 443
       else ':' ~ lemonade_setup_tailscale_https_port }}
 
+- name: Check the loom memory budget against the GPU memory limit
+  ansible.builtin.include_tasks: loom-memory-check.yml
+  when:
+    - lemonade_setup_loom_memory_check | bool
+    - lemonade_setup_loom_args is search('--memory_bytes[= ][0-9]+')
+
 # "config set" prints output even when nothing changes, so compare the
 # server's configuration before and after to decide whether to restart.
 # The output is not logged in case it carries API keys.
@@ -161,6 +167,9 @@
       {% endif %}
       {% if lemonade_setup_llamacpp_vulkan_args %}
       llamacpp.vulkan_args={{ lemonade_setup_llamacpp_vulkan_args | quote }}
+      {% endif %}
+      {% if lemonade_setup_loom_args %}
+      loom.args={{ lemonade_setup_loom_args | quote }}
       {% endif %}
   environment:
     LEMONADE_API_KEY: "{{ lemonade_setup_api_key }}"
