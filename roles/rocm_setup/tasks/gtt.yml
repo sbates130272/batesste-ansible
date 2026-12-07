@@ -1,0 +1,98 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Raise the GPU-mappable memory (GTT) limit on a unified-memory host.
+# The kernel's TTM page limit defaults to half of RAM, which caps what
+# an integrated GPU can map well below what the BIOS hands to Linux.
+#
+# The limit is set on the kernel command line through a grub drop-in.
+# Nothing here reboots: the new limit applies from the next boot, and
+# the last task reports while one is pending.
+
+# WSL has no grub and its GPU is paravirtualised, so the limit does not
+# apply.  The kernel release is checked as well as rocm_setup_wsl so a
+# host that sets the variable by mistake is still left alone.
+- name: Skip the GTT limit on WSL
+  ansible.builtin.debug:
+    msg: >-
+      rocm_setup_gtt_size_gib is set but {{ inventory_hostname }} runs
+      under WSL; leaving the GTT limit alone.
+  when: rocm_setup_gtt_on_wsl
+
+- name: Raise the GTT limit
+  when: not rocm_setup_gtt_on_wsl
+  block:
+    - name: Check the GTT size against the host's memory
+      ansible.builtin.assert:
+        that:
+          - rocm_setup_gtt_size_gib | int > 0
+          - rocm_setup_gtt_size_gib | int * 1024 < ansible_facts['memtotal_mb']
+          - >-
+            rocm_setup_gtt_allow_above_90_percent | bool
+            or rocm_setup_gtt_size_gib | int * 1024
+               <= ansible_facts['memtotal_mb'] * 0.9
+        fail_msg: >-
+          rocm_setup_gtt_size_gib={{ rocm_setup_gtt_size_gib }} is not usable
+          on {{ inventory_hostname }}, which has
+          {{ (ansible_facts['memtotal_mb'] / 1024) | round(1) }} GiB of RAM.
+          It must be below the RAM size, and at most 90% of it
+          ({{ (ansible_facts['memtotal_mb'] * 0.9 / 1024) | int }} GiB)
+          unless rocm_setup_gtt_allow_above_90_percent is true.
+
+    - name: Check that the host boots through grub
+      ansible.builtin.stat:
+        path: /etc/default/grub
+      register: rocm_setup_gtt_grub_stat
+
+    - name: Fail when there is no grub to carry the GTT limit
+      ansible.builtin.fail:
+        msg: >-
+          rocm_setup_gtt_size_gib is set but {{ inventory_hostname }} has no
+          /etc/default/grub.  Add the amdttm/ttm parameters to its kernel
+          command line by hand, or unset the variable.
+      when: not rocm_setup_gtt_grub_stat.stat.exists
+
+    - name: Create the grub drop-in directory
+      ansible.builtin.file:
+        path: /etc/default/grub.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      become: true
+
+    - name: Set the GTT limit on the kernel command line
+      ansible.builtin.template:
+        src: 60-amd-gtt.cfg.j2
+        dest: /etc/default/grub.d/60-amd-gtt.cfg
+        owner: root
+        group: root
+        mode: "0644"
+      become: true
+      notify: Update grub
+
+    - name: Regenerate the grub configuration now
+      ansible.builtin.meta: flush_handlers
+
+    # amdgpu-dkms loads AMD's amdttm and uses that; the in-tree driver
+    # uses ttm.  Both exist on a DKMS host, where ttm reads 0.
+    - name: Read the GTT limit the running kernel uses
+      ansible.builtin.shell:
+        cmd: >-
+          cat /sys/module/amdttm/parameters/pages_limit 2>/dev/null
+          || cat /sys/module/ttm/parameters/pages_limit 2>/dev/null
+          || echo unknown
+      register: rocm_setup_gtt_live_pages
+      changed_when: false
+      check_mode: false
+
+    - name: Warn that the GTT limit needs a reboot
+      ansible.builtin.debug:
+        msg: >-
+          WARNING: {{ inventory_hostname }} needs a reboot for the
+          {{ rocm_setup_gtt_size_gib }} GiB GTT limit.  The running kernel
+          has pages_limit={{ rocm_setup_gtt_live_pages.stdout | trim }};
+          the target is {{ rocm_setup_gtt_pages }}.
+      when: rocm_setup_gtt_live_pages.stdout | trim != rocm_setup_gtt_pages | string

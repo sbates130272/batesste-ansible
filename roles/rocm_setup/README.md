@@ -171,6 +171,40 @@ On bare metal the GPU checks are skipped, with a warning, when every AMD GPU
 is bound to `vfio-pci` or `pci-stub` because it is passed through to a VM. A
 GPU with no driver bound still fails the checks.
 
+## GPU memory (GTT) limit on unified-memory hosts
+
+On a unified-memory host such as Strix Halo the integrated GPU maps
+system RAM, and the kernel's TTM page limit caps that at half of RAM by
+default. A 128 GB machine then gives the GPU about 61 GiB whatever the
+BIOS carve-out says, and a workload budgeted above that fails with
+`RESOURCE_EXHAUSTED`.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `rocm_setup_gtt_size_gib` | undefined | GTT limit in GiB. Unset leaves the host alone; set it in `host_vars` for unified-memory hosts only |
+| `rocm_setup_gtt_allow_above_90_percent` | `false` | Allow a size above 90% of RAM (120 GiB on a 128 GB Strix Halo is about 98% of what Linux sees) |
+
+When set, the role writes `/etc/default/grub.d/60-amd-gtt.cfg`, which
+adds `amdttm.pages_limit`, `amdttm.page_pool_size`, `ttm.pages_limit`
+and `ttm.page_pool_size` to the kernel command line, and runs
+`update-grub`. `amdttm` is what `amdgpu-dkms` uses and `ttm` is the
+in-tree equivalent; both are set so a driver change does not silently
+halve the limit. The value is in 4 KiB pages: GiB x 262144.
+
+The role never reboots for this. The limit applies from the next boot,
+and until then each run prints a warning with the live and target
+`pages_limit`. The variable is ignored on WSL, and the role fails on a
+non-WSL host with no `/etc/default/grub`. Unsetting the variable later
+does not remove the drop-in; delete it and run `update-grub` by hand.
+
+Verify after the reboot:
+
+```bash
+cat /sys/module/amdttm/parameters/pages_limit   # GiB x 262144
+sudo dmesg | grep 'GTT memory ready'            # about 122880M for 120 GiB
+cat /sys/class/drm/card0/device/mem_info_gtt_total
+```
+
 ## Version Management
 
 The `rocm_setup_rocm_version`, `rocm_setup_amdgpu_version`, and

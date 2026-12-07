@@ -63,6 +63,17 @@ lemonade_setup_llamacpp_vulkan_args: ""
 # build ID gives reproducibility.  Both hosts are currently on "latest".
 lemonade_setup_llamacpp_rocm_bin: "latest"
 
+# Extra arguments passed to the loom backend, for example
+# "--memory_bytes=83000000000" to set its memory budget.  Empty leaves
+# loom.args untouched (it does not clear a value set earlier).
+lemonade_setup_loom_args: ""
+
+# Fail when the loom --memory_bytes budget exceeds what the GPU can map.
+# The ceiling is rocm_setup_gtt_size_gib when that is set for the host,
+# otherwise the GTT size the running kernel reports.  A budget above it
+# makes the driver return RESOURCE_EXHAUSTED and loom exit mid-stream.
+lemonade_setup_loom_memory_check: true
+
 # Backends to assert are installed, as `lemonade backends install` names
 # (e.g. "llamacpp:rocm").  The supported set is GPU-specific — gfx1151
 # (strix) and gfx1201 (gaming) differ — so override this in host_vars.

@@ -1,0 +1,8 @@
+# Managed by Ansible (rocm_setup) -- do not edit manually.
+#
+# Raise the GPU-mappable memory (GTT) from the default of half of RAM to
+# {{ rocm_setup_gtt_size_gib }} GiB.  Pages are 4 KiB: {{ rocm_setup_gtt_size_gib }} * 262144 = {{ rocm_setup_gtt_pages }}.
+#
+# amdttm.* is what the amdgpu-dkms driver reads; ttm.* is the in-tree
+# equivalent, set too so a driver change does not silently halve it.
+GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT amdttm.pages_limit={{ rocm_setup_gtt_pages }} amdttm.page_pool_size={{ rocm_setup_gtt_pages }} ttm.pages_limit={{ rocm_setup_gtt_pages }} ttm.page_pool_size={{ rocm_setup_gtt_pages }}"
