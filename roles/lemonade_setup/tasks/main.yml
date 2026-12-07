@@ -33,6 +33,20 @@
     - lemonade_setup_llamacpp_backend == 'rocm'
     - lemonade_setup_run_rocm_setup
 
+# The lemonade-server package depends on neither a Vulkan loader nor a
+# driver, so a headless host has none and the vulkan backend finds no GPU.
+- name: Install the Vulkan userspace for the vulkan backend
+  ansible.builtin.apt:
+    name: "{{ lemonade_setup_vulkan_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+  when:
+    - lemonade_setup_vulkan_packages | length > 0
+    - lemonade_setup_llamacpp_backend == 'vulkan'
+      or lemonade_setup_backends | select('match', '.*:vulkan$') | list | length > 0
+
 - name: Install lemonade-server via deb package
   ansible.builtin.include_tasks: install-deb.yml
   when: lemonade_setup_install_method == 'deb'
@@ -107,6 +121,7 @@
     cmd: tailscale status --json
   register: lemonade_setup_ts_status
   changed_when: false
+  check_mode: false
   when: lemonade_setup_tailscale_serve
 
 - name: Build lemond allowed origins list
@@ -142,6 +157,7 @@
   become_user: lemonade
   register: lemonade_setup_config_before
   changed_when: false
+  check_mode: false
   failed_when: false
   no_log: true
 

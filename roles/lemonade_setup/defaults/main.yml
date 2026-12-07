@@ -63,6 +63,16 @@ lemonade_setup_llamacpp_vulkan_args: ""
 # build ID gives reproducibility.  Both hosts are currently on "latest".
 lemonade_setup_llamacpp_rocm_bin: "latest"
 
+# Vulkan loader, driver and tools installed when the llama.cpp backend is
+# "vulkan" or lemonade_setup_backends lists a ":vulkan" backend.
+# mesa-vulkan-drivers carries RADV (AMD) and ANV (Intel); replace it for
+# other GPUs.  vulkan-tools provides vulkaninfo for diagnosis.  An empty
+# list installs nothing.
+lemonade_setup_vulkan_packages:
+  - libvulkan1
+  - mesa-vulkan-drivers
+  - vulkan-tools
+
 # Extra arguments passed to the loom backend, for example
 # "--memory_bytes=83000000000" to set its memory budget.  Empty leaves
 # loom.args untouched (it does not clear a value set earlier).

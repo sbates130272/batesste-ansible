@@ -158,6 +158,14 @@ leave layers on the CPU. On one 16 GB GPU, Qwen3-14B Q4_0 at the default
 fails to load instead of spilling to the CPU. An empty value leaves
 `llamacpp.vulkan_args` untouched (it does not clear a value set earlier).
 
+When the backend is `vulkan`, or `lemonade_setup_backends` lists a
+`:vulkan` backend, the role installs `lemonade_setup_vulkan_packages`
+(default `libvulkan1`, `mesa-vulkan-drivers`, `vulkan-tools`). The
+`lemonade-server` package depends on neither a Vulkan loader nor a driver,
+so a headless host otherwise has none and the backend finds no GPU.
+`mesa-vulkan-drivers` covers AMD and Intel; override the list for other
+GPUs, or set it to `[]` to install nothing.
+
 `lemonade_setup_llamacpp_rocm_bin` controls which binary build lemond
 uses: `"latest"` takes automatic fixes but risks regressions; a pinned
 build ID gives reproducibility. Both hosts are currently on `"latest"`.

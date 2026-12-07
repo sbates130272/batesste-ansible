@@ -3,6 +3,7 @@
     cmd: wslinfo --version
   register: wslinfo
   changed_when: false
+  check_mode: false
   failed_when: false
   when: rocm_setup_wsl_mode == 'legacy'
 
@@ -82,6 +83,10 @@
     DISTRO: "{{ ansible_facts['distribution_release'] }}"
   register: _rocm_latest_all_raw
   changed_when: false
+  # Read-only, and every later task needs its answer, so run it in check
+  # mode too.  It uses the copy already on the host; a first-ever check
+  # run on a host without one fails here.
+  check_mode: false
   when: rocm_setup_need_any_latest
 
 - name: Parse version facts from consolidated rocm-latest run
@@ -385,6 +390,7 @@
   register: rocm_setup_modules_extra_check
   changed_when: false
   failed_when: false
+  check_mode: false
   when: not rocm_setup_wsl_enabled
 
 - name: Install the kernel header and extra modules
