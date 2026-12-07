@@ -11,6 +11,14 @@
   hosts: homelan
   gather_facts: true
   pre_tasks:
+    # rocm_setup rewrites its sources file, but only once the play gets
+    # that far.  A broken one would fail the upgrade below first.
+    - name: Drop a ROCm sources file that breaks the apt refresh
+      ansible.builtin.include_role:
+        name: rocm_setup
+        tasks_from: sources_repair.yml
+      when: "'rocm_hosts' in group_names"
+
     - name: Apply safe package upgrades
       ansible.builtin.apt:
         update_cache: true

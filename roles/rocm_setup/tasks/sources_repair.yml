@@ -1,0 +1,56 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Drop the ROCm sources file when it stops apt refreshing its cache.
+#
+# The role runs this before its own apt tasks.  A playbook that touches
+# apt before it reaches this role should run it first as well, with
+# include_role and tasks_from: sources_repair.yml, or a broken file fails
+# the playbook before the role gets the chance to rewrite it.
+
+# Every apt task that runs before main.yml writes rocm.sources sees the file
+# an earlier run left on disk.  After a stream switch, a distro upgrade to a
+# release the configured repo publishes no dist for, or a run that wrote a
+# bad repo URL, that file fails all of them, and the role never reaches the
+# task that would have rewritten it, so the failure repeats on every run.
+#
+# Probe the refresh and drop the file only when one of its own repos is
+# named in the error.  On a healthy host, or one where some other source is
+# broken, nothing is removed.
+- name: Check whether apt can refresh with the ROCm sources on disk  # noqa command-instead-of-module
+  # The exit code is the signal, and the apt module masks it: with
+  # failed_when: false the registered result reports failed: false, and it
+  # burns five retry sleeps before giving up.  Deliberately unconditional
+  # too: detecting an unusable sources file means attempting the fetch, so
+  # it cannot honour cache_valid_time either.
+  ansible.builtin.command:
+    cmd: apt-get update -qq
+  register: rocm_setup_apt_refresh_check
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  become: true
+
+- name: Read the repo URLs in the ROCm sources file
+  ansible.builtin.command:
+    cmd: grep -oE 'https?://[^ ]+' {{ rocm_setup_sources_file | quote }}
+  register: rocm_setup_sources_uris
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: rocm_setup_apt_refresh_check.rc != 0
+
+# apt reports a repo without the trailing slash its URI may carry.
+- name: Remove the ROCm sources file when it breaks the apt refresh
+  ansible.builtin.file:
+    path: "{{ rocm_setup_sources_file }}"
+    state: absent
+  become: true
+  when:
+    - rocm_setup_apt_refresh_check.rc != 0
+    - rocm_setup_sources_uris.stdout_lines | default([])
+      | map('regex_replace', '/+$', '')
+      | select('in', rocm_setup_apt_refresh_check.stderr)
+      | list | length > 0

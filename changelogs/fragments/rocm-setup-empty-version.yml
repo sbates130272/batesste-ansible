@@ -6,3 +6,9 @@ bugfixes:
     errors. A failed fetch of the repo listing used to write an apt source
     with no version in its URL, which broke every later apt update on the
     host.
+  - >-
+    rocm_setup - the check that drops a ROCm sources file that breaks the
+    apt refresh is now its own task file, sources_repair.yml, so a playbook
+    can run it before its first apt task. It only removes the file when
+    one of the file's own repos is named in the apt error; before, any apt
+    refresh failure removed it.
