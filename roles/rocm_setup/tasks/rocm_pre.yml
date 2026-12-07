@@ -111,6 +111,30 @@
     - rocm_setup_need_any_latest
     - _rocm_latest_all is defined
 
+# rocm-latest prints an empty version when a repo listing cannot be
+# fetched.  Templating that into rocm.sources gives apt a repo URL with
+# no version in it, which breaks every later apt update on the host.
+- name: Fail when a version lookup came back empty
+  ansible.builtin.assert:
+    that:
+      - not rocm_setup_need_rocm_latest
+        or (rocm_latest_version.stdout | default('') | length > 0)
+      - not rocm_setup_need_amdgpu_latest
+        or (amdgpu_latest_version.stdout | default('') | length > 0)
+      - not rocm_setup_need_graphics_latest
+        or (graphics_latest_version.stdout | default('') | length > 0)
+      - not rocm_setup_need_metrics_exporter_latest
+        or (metrics_exporter_latest_version.stdout | default('') | length > 0)
+    fail_msg: >-
+      rocm-latest returned an empty version (rocm
+      '{{ rocm_latest_version.stdout | default('') }}', amdgpu
+      '{{ amdgpu_latest_version.stdout | default('') }}', graphics
+      '{{ graphics_latest_version.stdout | default('') }}', metrics exporter
+      '{{ metrics_exporter_latest_version.stdout | default('') }}').  The
+      repo listing could not be fetched; nothing has been changed.  Rerun,
+      or pin the version.
+  when: rocm_setup_need_any_latest
+
 - name: Print the rocm package version
   ansible.builtin.debug:
     msg: "rocm latest_version: {{ rocm_latest_version.stdout }}"

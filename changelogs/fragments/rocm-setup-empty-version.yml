@@ -1,0 +1,8 @@
+---
+bugfixes:
+  - >-
+    rocm_setup - fail before changing anything when a rocm-latest version
+    lookup comes back empty, and make rocm-latest retry and report fetch
+    errors. A failed fetch of the repo listing used to write an apt source
+    with no version in its URL, which broke every later apt update on the
+    host.

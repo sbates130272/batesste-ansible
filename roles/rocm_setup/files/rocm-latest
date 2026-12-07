@@ -81,7 +81,7 @@ wsl_version () {
 }
 
 parse_repo () {
-    VERSION=$(curl -s "${1}" | \
+    VERSION=$(curl -fsS --retry 3 --retry-delay 2 --max-time 30 "${1}" | \
       sed -nE 's/^<a href="([0-9.]+*)\/">*.*/\1/p' | \
       sort -V | tail -n 1)
     echo "${VERSION}"
