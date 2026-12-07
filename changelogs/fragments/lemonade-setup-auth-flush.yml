@@ -1,0 +1,9 @@
+---
+security_fixes:
+  - >-
+    lemonade_setup - write the API key env file and systemd drop-in, and
+    restart lemond, before any task that talks to lemond. Previously the
+    restart only happened after lemonade config set, so a failure in
+    backend installation or config set left lemond running without API
+    keys, and a rerun did not correct it
+    (https://github.com/sbates130272/batesste-ansible/issues/317).
