@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Copyright (c) Stephen Bates. All rights reserved.
 #
 # SPDX-License-Identifier: Apache-2.0
