@@ -321,3 +321,8 @@
   become: true
   notify: Restart prometheus-node-exporter
   when: fave_packages_node_exporter_enable | bool
+
+# Last, so it sees the kernels and headers the package tasks above pulled in.
+- name: Remove old kernels and their leftovers
+  ansible.builtin.include_tasks: kernel-cleanup.yml
+  when: fave_packages_kernel_cleanup_enable | bool

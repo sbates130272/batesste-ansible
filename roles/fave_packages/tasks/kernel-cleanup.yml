@@ -1,0 +1,30 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Remove old kernels and what they leave behind.  The work is done by
+# kernel-cleanup.sh, which documents what is removed and why apt
+# autoremove does not manage it.
+
+# The script runs in check mode too, with -n, so a dry run reports what
+# a real run would remove.
+- name: Remove old kernels, their DKMS builds and leftovers
+  ansible.builtin.script:
+    cmd: >-
+      kernel-cleanup.sh
+      -k {{ fave_packages_kernel_cleanup_keep | int }}
+      {{ '-n' if ansible_check_mode else '' }}
+  become: true
+  check_mode: false
+  register: fave_packages_kernel_cleanup
+  changed_when: >-
+    fave_packages_kernel_cleanup.stdout_lines
+    | select('match', '^remove: ') | list | length > 0
+
+- name: Report what the kernel cleanup removed
+  ansible.builtin.debug:
+    msg: "{{ fave_packages_kernel_cleanup.stdout_lines | select('match', '^(keep|remove): ') | list }}"
+  when: >-
+    fave_packages_kernel_cleanup.stdout_lines
+    | select('match', '^remove: ') | list | length > 0

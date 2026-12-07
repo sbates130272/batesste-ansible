@@ -45,6 +45,7 @@
       become: true
       vars:
         fave_packages_apt_sources_cleanup_enable: true
+        fave_packages_kernel_cleanup_enable: true
 
 - name: Deploy dotfiles (homelan)
   import_playbook: ../dotfiles/deploy.yml

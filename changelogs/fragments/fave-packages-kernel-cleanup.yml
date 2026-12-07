@@ -1,0 +1,9 @@
+---
+minor_changes:
+  - >-
+    fave_packages - new opt-in kernel cleanup
+    (fave_packages_kernel_cleanup_enable, fave_packages_kernel_cleanup_keep)
+    that removes old kernels and what they leave behind: DKMS builds,
+    versioned kernel packages whatever their manual/auto mark, residual
+    package config, and unowned module trees, header trees and initrds.
+    The running kernel and the newest two installed kernels are kept.
