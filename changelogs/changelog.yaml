@@ -368,3 +368,71 @@ releases:
     - go_setup.yml
     - rocm_setup_passthrough.yml
     release_date: '2026-12-03'
+  4.3.0:
+    changes:
+      bugfixes:
+      - lemonade_setup - install the Vulkan loader and driver (lemonade_setup_vulkan_packages,
+        default libvulkan1, mesa-vulkan-drivers and vulkan-tools) when the llama.cpp
+        backend is vulkan or a vulkan backend is listed in lemonade_setup_backends.
+        The lemonade-server package depends on neither, so on a headless host the
+        vulkan backend found no GPU (https://github.com/sbates130272/batesste-ansible/issues/318).
+      - lemonade_setup - only pass llamacpp.rocm_bin to lemonade config set when lemonade_setup_llamacpp_backend
+        is rocm. With another backend (for example vulkan) lemond installed the ROCm
+        llama.cpp build and TheRock runtime (about 13 GB) inside the call, which hit
+        the client's 30 s timeout and failed the task on a first run.
+      - lemonade_setup - the role now gets through ansible-playbook --check. The PPA
+        signing key download is skipped in check mode, where the keyserver rejects
+        the HEAD probe with 405, and the read-only probes run (https://github.com/sbates130272/batesste-ansible/issues/319).
+      - rocm_setup - fail before changing anything when a rocm-latest version lookup
+        comes back empty, and make rocm-latest retry and report fetch errors. A failed
+        fetch of the repo listing used to write an apt source with no version in its
+        URL, which broke every later apt update on the host.
+      - rocm_setup - the check that drops a ROCm sources file that breaks the apt
+        refresh is now its own task file, sources_repair.yml, so a playbook can run
+        it before its first apt task. It only removes the file when one of the file's
+        own repos is named in the apt error; before, any apt refresh failure removed
+        it.
+      - rocm_setup - the role now gets through ansible-playbook --check. The rocm-latest
+        version lookup and the other read-only probes that later tasks depend on run
+        in check mode, so check mode no longer fails on an undefined version or reports
+        changes that a real run would not make (https://github.com/sbates130272/batesste-ansible/issues/319).
+      minor_changes:
+      - 'fave_packages - new opt-in kernel cleanup (fave_packages_kernel_cleanup_enable,
+        fave_packages_kernel_cleanup_keep) that removes old kernels and what they
+        leave behind: DKMS builds, versioned kernel packages whatever their manual/auto
+        mark, residual package config, and unowned module trees, header trees and
+        initrds. The running kernel and the newest two installed kernels are kept.'
+      - lemonade_setup - new variable lemonade_setup_llamacpp_vulkan_args (default
+        empty) passed to lemonade config set as llamacpp.vulkan_args, for example
+        "-ngl 99" to offload every layer to the GPU on the vulkan backend. Mirrors
+        lemonade_setup_llamacpp_rocm_args.
+      - lemonade_setup - new variable lemonade_setup_loom_args passed to lemonade
+        config set as loom.args, and a check (lemonade_setup_loom_memory_check) that
+        fails when its --memory_bytes budget exceeds the memory the GPU can map.
+      - rocm_setup - new variable rocm_setup_gtt_size_gib (undefined by default) that
+        raises the GPU-mappable memory (GTT) limit on unified-memory hosts by setting
+        the amdttm and ttm page limits on the kernel command line through a grub drop-in.
+        The role never reboots for it and reports while a reboot is pending. A size
+        above 90% of RAM needs rocm_setup_gtt_allow_above_90_percent.
+      release_summary: Fleet-hardening release. lemonade_setup now applies lemond's
+        API key before anything talks to the server and gains Vulkan backend support,
+        rocm_setup can raise the GTT limit on unified-memory hosts and repairs a broken
+        ROCm apt source, fave_packages gains an opt-in old-kernel and DKMS cleanup,
+        and both rocm_setup and lemonade_setup get through check mode.
+      security_fixes:
+      - lemonade_setup - write the API key env file and systemd drop-in, and restart
+        lemond, before any task that talks to lemond. Previously the restart only
+        happened after lemonade config set, so a failure in backend installation or
+        config set left lemond running without API keys, and a rerun did not correct
+        it (https://github.com/sbates130272/batesste-ansible/issues/317).
+    fragments:
+    - check-mode.yml
+    - fave-packages-kernel-cleanup.yml
+    - lemonade-setup-auth-flush.yml
+    - lemonade-setup-rocm-bin-backend.yml
+    - lemonade-setup-vulkan-args.yml
+    - lemonade-setup-vulkan-userspace.yml
+    - rocm-setup-empty-version.yml
+    - rocm-setup-gtt-limit.yml
+    - v4.3.0-release-summary.yml
+    release_date: '2026-12-08'
