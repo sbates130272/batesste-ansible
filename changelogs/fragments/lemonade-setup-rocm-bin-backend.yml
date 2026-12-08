@@ -1,8 +1,0 @@
----
-bugfixes:
-  - >-
-    lemonade_setup - only pass llamacpp.rocm_bin to lemonade config set when
-    lemonade_setup_llamacpp_backend is rocm. With another backend (for
-    example vulkan) lemond installed the ROCm llama.cpp build and TheRock
-    runtime (about 13 GB) inside the call, which hit the client's 30 s
-    timeout and failed the task on a first run.

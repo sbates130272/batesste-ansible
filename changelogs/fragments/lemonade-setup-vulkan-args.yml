@@ -1,7 +1,0 @@
----
-minor_changes:
-  - >-
-    lemonade_setup - new variable lemonade_setup_llamacpp_vulkan_args
-    (default empty) passed to lemonade config set as llamacpp.vulkan_args,
-    for example "-ngl 99" to offload every layer to the GPU on the vulkan
-    backend. Mirrors lemonade_setup_llamacpp_rocm_args.
