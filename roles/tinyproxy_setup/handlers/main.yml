@@ -1,0 +1,10 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+- name: Restart tinyproxy
+  ansible.builtin.service:
+    name: tinyproxy
+    state: restarted
+  become: true

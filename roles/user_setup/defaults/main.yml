@@ -41,11 +41,16 @@ user_setup_preferred_shell: ""
 # Store as vault_gpg_private_key and reference via inventory.
 user_setup_gpg_private_key: ""
 
+# Base64 git-crypt symmetric key for the dotfiles repo. Preferred over the GPG
+# key for unlocking: a passphrase-protected GPG key cannot prompt over SSH.
+# Obtain with: git-crypt export-key - | base64 -w0
+user_setup_git_crypt_key_b64: "{{ vault_git_crypt_key_b64 | default('') }}"
+
 # Dotfiles integration — clone batesste-dotfiles and run install.sh
 # When enabled, the dotfiles repo becomes the authoritative source for the stowed packages.
 user_setup_dotfiles_enable: true
 user_setup_dotfiles_repo: "https://github.com/sbates130272/batesste-dotfiles.git"
-user_setup_dotfiles_version: "v1.17.1"
+user_setup_dotfiles_version: "v1.20.0"
 user_setup_dotfiles_dest: "{{ user_setup_home }}/.dotfiles"
 # Space-separated list of stow packages passed to install.sh
 # Pass --force to install.sh (overwrites existing stow symlinks)

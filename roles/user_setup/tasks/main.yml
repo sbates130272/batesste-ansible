@@ -175,6 +175,8 @@
     marker_end: "# END (user_setup)"
     block: |
       if ($?prompt) exec {{ user_setup_preferred_shell }} --login
+  vars:
+    ansible_become: false
   when: user_setup_preferred_shell | length > 0
 
 - name: Set the timezone of the system clock
@@ -230,6 +232,8 @@
         ServerAliveInterval 60
         ServerAliveCountMax 30
         StrictHostKeyChecking accept-new
+  vars:
+    ansible_become: false
   when: not user_setup_dotfiles_owns_ssh | default(false) | bool
 
 - name: Ensure Projects directory exists for dotfiles clone
@@ -237,6 +241,8 @@
     path: "{{ user_setup_home }}/Projects"
     state: directory
     mode: "0755"
+  vars:
+    ansible_become: false
   when: user_setup_dotfiles_enable | default(false) | bool
 
 - name: Install AMD corporate root CA cert for ZScaler HTTPS interception
@@ -286,6 +292,8 @@
     force: true
   environment:
     GIT_SSL_CAINFO: "{{ user_setup_git_ssl_cainfo | default('/etc/ssl/certs/ca-certificates.crt') }}"
+  vars:
+    ansible_become: false
   when: user_setup_dotfiles_enable | default(false) | bool
 
 - name: Install GNU stow, git-crypt, and gettext-base for dotfiles management
@@ -305,6 +313,8 @@
     - user_setup_dotfiles_enable | default(false) | bool
     - user_setup_gpg_private_key | length > 0
   no_log: true
+  vars:
+    ansible_become: false
   block:
     - name: Write GPG private key to tempfile
       ansible.builtin.tempfile:
@@ -330,13 +340,32 @@
         state: absent
       when: user_setup_gpg_key_tempfile is defined
 
-- name: Unlock git-crypt secrets in dotfiles repo
+- name: Unlock git-crypt secrets in dotfiles repo with the symmetric key
+  ansible.builtin.shell:
+    cmd: >-
+      set -o pipefail &&
+      printf '%s' {{ user_setup_git_crypt_key_b64 | quote }}
+      | base64 -d | git-crypt unlock -
+    chdir: "{{ user_setup_dotfiles_dest }}"
+    executable: /bin/bash
+    creates: "{{ user_setup_dotfiles_dest }}/.git/git-crypt/keys/default"
+  no_log: true
+  vars:
+    ansible_become: false
+  when:
+    - user_setup_dotfiles_enable | default(false) | bool
+    - user_setup_git_crypt_key_b64 | length > 0
+
+- name: Unlock git-crypt secrets in dotfiles repo with the GPG key
   ansible.builtin.command:
     cmd: git-crypt unlock
     chdir: "{{ user_setup_dotfiles_dest }}"
-  changed_when: false
+    creates: "{{ user_setup_dotfiles_dest }}/.git/git-crypt/keys/default"
+  vars:
+    ansible_become: false
   when:
     - user_setup_dotfiles_enable | default(false) | bool
+    - user_setup_git_crypt_key_b64 | length == 0
     - user_setup_gpg_private_key | length > 0
 
 - name: Run dotfiles install.sh to stow selected packages
@@ -347,6 +376,8 @@
       {{ '--zscaler' if (user_setup_dotfiles_zscaler | default(false) | bool) and not (user_setup_dotfiles_proxy_url | default('')) else '' }}
       {{ '--force' if user_setup_dotfiles_force | default(false) else '' }}
     chdir: "{{ user_setup_dotfiles_dest }}"
+  vars:
+    ansible_become: false
   environment:
     http_proxy: "{{ '' if user_setup_dotfiles_proxy_url | default('') else omit }}"
     https_proxy: "{{ '' if user_setup_dotfiles_proxy_url | default('') else omit }}"
@@ -357,7 +388,7 @@
   changed_when: true
   when:
     - user_setup_dotfiles_enable | default(false) | bool
-    - user_setup_gpg_private_key | length > 0
+    - (user_setup_gpg_private_key | length > 0) or (user_setup_git_crypt_key_b64 | length > 0)
 
 
 - name: Ensure .emacs.d folder exists

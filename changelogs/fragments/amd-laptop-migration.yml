@@ -1,0 +1,33 @@
+minor_changes:
+  - >-
+    amd_llm_exporter - build the venv and install dependencies with uv
+    (amd_llm_exporter_uv_bin) instead of python3-venv and pip, and give
+    the service user the install directory as its home.
+  - >-
+    claude_setup - add claude_setup_install_proxy; the nginx reverse proxy
+    is now only installed when claude_setup_api_base_url points at
+    localhost.
+  - >-
+    rocm_setup - add rocm_setup_wsl_use_gpuagent_wsl; on the therock
+    stream the stock gpuagent is used on WSL2 and gpuagent-wsl is no
+    longer installed.
+  - >-
+    setup playbook - add rdma_setup_enabled and uprof_setup_enabled so a
+    host can skip those roles within a recipe.
+  - >-
+    user_setup - add user_setup_git_crypt_key_b64 to unlock the dotfiles
+    with the git-crypt symmetric key, and bump the default dotfiles
+    version to v1.20.0.
+bugfixes:
+  - >-
+    rocm_setup - gpuagent no longer fails to start on WSL2 with ROCm 10.2,
+    where gpuagent-wsl 1.5.3 could not load libamd_smi.
+  - >-
+    rocm_setup - the Restart gpuagent handler no longer fails the play
+    when gpuagent.service is not installed yet.
+  - >-
+    user_setup - files under the user's home are no longer created as
+    root when ansible_become is set in inventory.
+  - >-
+    user_setup - git-crypt unlock no longer fails over SSH when the GPG
+    key has a passphrase.

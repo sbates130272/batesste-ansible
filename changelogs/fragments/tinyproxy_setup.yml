@@ -1,0 +1,6 @@
+minor_changes:
+  - >-
+    tinyproxy_setup - new role that installs and configures the tinyproxy
+    forward HTTP proxy, with the listen port and the client access list
+    as variables. The setup recipes apply it to hosts that set
+    tinyproxy_setup_enabled.

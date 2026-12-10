@@ -1,0 +1,7 @@
+---
+- name: Test tinyproxy_setup role
+  hosts: all
+  tasks:
+    - name: Include tinyproxy_setup role
+      ansible.builtin.include_role:
+        name: tinyproxy_setup

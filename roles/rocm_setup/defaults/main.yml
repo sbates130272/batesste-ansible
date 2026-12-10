@@ -173,6 +173,10 @@ rocm_setup_wsl_librocdxg_force: false
 #      downloaded via GitHub API and installed with dpkg.  When (a) appears,
 #      a warning is printed that this .deb and its role code can be removed.
 #
+# Not needed from ROCm 10.2: the stock amdsmi is DXG-aware, so the stock
+# gpuagent runs on WSL2, and gpuagent-wsl 1.5.3 (built against the old
+# libamd_smi.so.1 ABI) cannot load the 10.2 library.
+rocm_setup_wsl_use_gpuagent_wsl: "{{ rocm_setup_repo_stream != 'therock' }}"
 # Upstream apt package name (not yet in any AMD repo):
 rocm_setup_wsl_gpuagent_wsl_pkg: gpuagent-wsl
 # Hosted .deb asset on sbates130272/batesste-ansible releases:

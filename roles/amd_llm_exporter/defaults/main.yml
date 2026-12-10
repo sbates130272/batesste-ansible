@@ -7,6 +7,13 @@ amd_llm_exporter_refresh_seconds: 300
 amd_llm_exporter_endpoint: "https://llm-api.amd.com/api/UsageStats"
 amd_llm_exporter_install_dir: /opt/amd_llm_exporter
 amd_llm_exporter_user: amd-llm-exporter
+# uv builds the venv; fave_packages installs it system-wide.
+amd_llm_exporter_uv_bin: /usr/local/bin/uv
+amd_llm_exporter_uv_env:
+  UV_CACHE_DIR: "{{ amd_llm_exporter_install_dir }}/.cache/uv"
+  UV_PYTHON_PREFERENCE: only-system
+  # Trust the OS store so a TLS-intercepting proxy's CA is accepted.
+  UV_SYSTEM_CERTS: "true"
 
 # Full "Header-Name: value" string — set via vault.
 # The ANTHROPIC_CUSTOM_HEADER env var in the user's shell already holds this.
