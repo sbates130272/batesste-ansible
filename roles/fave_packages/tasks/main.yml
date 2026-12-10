@@ -322,6 +322,46 @@
   notify: Restart prometheus-node-exporter
   when: fave_packages_node_exporter_enable | bool
 
+# node-exporter's wifi collector sees no radio inside a WSL2 VM, so the
+# signal is read from Windows through netsh.exe and published as a
+# textfile metric.
+- name: Publish the Windows host WiFi signal as a node-exporter metric
+  when:
+    - fave_packages_node_exporter_enable | bool
+    - fave_packages_wsl_wifi_enable | bool
+  become: true
+  block:
+    - name: Install the WSL WiFi collector script
+      ansible.builtin.copy:
+        src: wsl-wifi.sh
+        dest: /usr/local/bin/wsl-wifi.sh
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Install the WSL WiFi collector service
+      ansible.builtin.template:
+        src: wsl-wifi.service.j2
+        dest: /etc/systemd/system/wsl-wifi.service
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Install the WSL WiFi collector timer
+      ansible.builtin.copy:
+        src: wsl-wifi.timer
+        dest: /etc/systemd/system/wsl-wifi.timer
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Enable the WSL WiFi collector timer
+      ansible.builtin.systemd:
+        name: wsl-wifi.timer
+        enabled: true
+        state: started
+        daemon_reload: true
+
 # Last, so it sees the kernels and headers the package tasks above pulled in.
 - name: Remove old kernels and their leftovers
   ansible.builtin.include_tasks: kernel-cleanup.yml

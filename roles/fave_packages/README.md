@@ -80,6 +80,17 @@ fave_packages_node_exporter_extra_args: >-
 fave_packages_node_exporter_extra_args: ""
 ```
 
+### WiFi signal on WSL2
+
+Inside a WSL2 VM the WiFi collector yields no series, because the VM
+has no wireless device. Set `fave_packages_wsl_wifi_enable: true` on
+such a host to install `/usr/local/bin/wsl-wifi.sh` and a
+`wsl-wifi.timer` that runs it every five minutes. The script reads
+`netsh.exe wlan show interfaces` through WSL interop and writes
+`wsl_wifi_*` metrics (signal in dBm, quality, link rates, radio type,
+band, channel and adapter MAC) to the node-exporter textfile
+directory. SSID and BSSID are not exported.
+
 ## Role Variables
 
 | Variable | Default | Description |
@@ -91,6 +102,8 @@ fave_packages_node_exporter_extra_args: ""
 | `fave_packages_linux_generic_enable` | `false` | Install `linux-generic` meta-package |
 | `fave_packages_node_exporter_enable` | `true` | Install and configure `prometheus-node-exporter` |
 | `fave_packages_node_exporter_extra_args` | `--collector.wifi` | Extra CLI flags for `prometheus-node-exporter` |
+| `fave_packages_wsl_wifi_enable` | `false` | On a WSL2 host, publish the Windows WiFi signal as `wsl_wifi_*` node-exporter textfile metrics |
+| `fave_packages_wsl_wifi_textfile_dir` | `/var/lib/prometheus/node-exporter` | Textfile collector directory the WiFi metrics are written to |
 | `fave_packages_tmuxinator_enable` | `true` | Install `tmuxinator` |
 | `fave_packages_uv_enable` | `true` | Install `uv` and `uvx` from GitHub releases |
 | `fave_packages_uv_system_certs` | `false` | Set `system-certs = true` in the login user's `~/.config/uv/uv.toml`, for hosts behind a TLS-inspecting proxy such as ZScaler |

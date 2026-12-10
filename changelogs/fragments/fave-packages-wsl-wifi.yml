@@ -1,0 +1,5 @@
+minor_changes:
+  - >-
+    fave_packages - add fave_packages_wsl_wifi_enable, which installs a
+    collector and timer that publish the Windows host WiFi signal as
+    wsl_wifi_* node-exporter textfile metrics on WSL2 hosts.

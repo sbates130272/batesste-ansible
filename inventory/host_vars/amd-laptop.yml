@@ -27,6 +27,7 @@ dotfiles_zscaler: true
 user_setup_dotfiles_zscaler: true
 user_setup_install_amd_ca: true
 fave_packages_uv_system_certs: true
+fave_packages_wsl_wifi_enable: true
 
 # ZScaler breaks Tailscale here; reach the registry by LAN IP + /etc/hosts.
 # Wired address of snoc-strix; do not use the WiFi address (10.0.0.70).
