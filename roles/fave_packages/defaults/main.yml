@@ -67,3 +67,10 @@ fave_packages_uv_tools:
   - pyspelling
   - codespell
   - yamllint
+  - antsibull-changelog
+  - argcomplete
+  - build
+  - cmakelang
+  - doc8
+  - restructuredtext-lint
+  - twine
