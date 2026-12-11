@@ -96,15 +96,34 @@
         state: absent
       become: true
 
-    - name: Download and extract the Go tarball to /usr/local
-      ansible.builtin.unarchive:
-        src: >-
+    # unarchive fetches a URL with a fixed 10 second timeout, which a
+    # scanning proxy such as ZScaler can exceed before the first byte.
+    - name: Download the Go tarball
+      ansible.builtin.get_url:
+        url: >-
           https://go.dev/dl/go{{ go_setup_target_version }}.linux-{{ go_setup_arch }}.tar.gz
+        dest: "/tmp/go{{ go_setup_target_version }}.linux-{{ go_setup_arch }}.tar.gz"
+        mode: "0644"
+        checksum: "{{ ('sha256:' ~ go_setup_target_sha256) if go_setup_target_sha256 else omit }}"
+        timeout: 120
+      register: go_setup_download
+      retries: 3
+      delay: 5
+      until: go_setup_download is succeeded
+
+    - name: Extract the Go tarball to /usr/local
+      ansible.builtin.unarchive:
+        src: "{{ go_setup_download.dest }}"
         dest: /usr/local
         remote_src: true
         owner: root
         group: root
       become: true
+
+    - name: Remove the downloaded Go tarball
+      ansible.builtin.file:
+        path: "{{ go_setup_download.dest }}"
+        state: absent
 
     - name: Verify the installed version matches the target
       ansible.builtin.command:

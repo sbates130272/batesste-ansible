@@ -18,8 +18,10 @@ tailscaled  → reverse-proxy → lemond
 Prometheus  → https://<host>.ts.net:13305/metrics  (Bearer auth required)
 ```
 
-**lemond always binds loopback.** TLS termination and external exposure are
-`tailscale serve`'s responsibility. Do not set a bind host/address on lemond.
+**lemond binds loopback by default.** TLS termination and external exposure
+are `tailscale serve`'s responsibility. On a host that cannot use
+`tailscale serve`, set `lemonade_setup_host: 0.0.0.0` to serve the LAN
+directly; the API is then plain HTTP, protected only by the API keys.
 
 Server settings are applied via `lemonade config set` (written to
 `/var/lib/lemonade/config.json`, owned by the `lemonade` user). The role
@@ -56,7 +58,9 @@ alone.
 | Variable                              | Default                                |
 |---------------------------------------|----------------------------------------|
 | `lemonade_setup_install_method`       | `"deb"`                                |
+| `lemonade_setup_host`                 | `"localhost"`                          |
 | `lemonade_setup_port`                 | `13305`                                |
+| `lemonade_setup_package_port`         | `13305`                                |
 | `lemonade_setup_log_level`            | `"info"`                               |
 | `lemonade_setup_max_loaded_models`    | `3`                                    |
 | `lemonade_setup_ctx_size`             | `131072`                               |

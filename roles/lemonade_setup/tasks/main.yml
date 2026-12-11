@@ -33,6 +33,16 @@
     - lemonade_setup_llamacpp_backend == 'rocm'
     - lemonade_setup_run_rocm_setup
 
+# The lemonade CLI tasks become the unprivileged lemonade user, which
+# needs setfacl to hand over Ansible's temporary files.
+- name: Install acl for become to the lemonade user
+  ansible.builtin.apt:
+    name: acl
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+
 # The lemonade-server package depends on neither a Vulkan loader nor a
 # driver, so a headless host has none and the vulkan backend finds no GPU.
 - name: Install the Vulkan userspace for the vulkan backend
@@ -106,6 +116,40 @@
 - name: Flush handlers to apply lemond auth before talking to it
   ansible.builtin.meta: flush_handlers
 
+# lemond takes its listen address from its own configuration, not
+# LEMONADE_PORT, so a fresh install listens on the package default port.
+# Set the address first so every later task can reach lemond on
+# lemonade_setup_port.
+- name: Check whether lemond is on the configured port
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ lemonade_setup_port }}"
+    timeout: 15
+  register: lemonade_setup_port_check
+  failed_when: false
+
+# lemond rebinds as soon as the host or port changes and drops the
+# connection the request came in on, so the command fails even though the
+# change worked.  The wait below is what decides whether it did.
+- name: Set the lemond listen host and port
+  ansible.builtin.command:
+    cmd: >-
+      lemonade config set
+      host={{ lemonade_setup_host }}
+      port={{ lemonade_setup_port }}
+  environment:
+    LEMONADE_API_KEY: "{{ lemonade_setup_api_key }}"
+    LEMONADE_ADMIN_API_KEY: "{{ lemonade_setup_admin_api_key }}"
+    LEMONADE_PORT: >-
+      {{ lemonade_setup_port if lemonade_setup_port_check.state is defined
+      else lemonade_setup_package_port }}
+  become: true
+  become_user: lemonade
+  register: lemonade_setup_listen
+  changed_when: lemonade_setup_listen.rc != 0
+  failed_when: false
+  no_log: true
+
 - name: Wait for lemond to accept connections
   ansible.builtin.wait_for:
     host: 127.0.0.1
@@ -165,7 +209,6 @@
   ansible.builtin.command:
     cmd: >-
       lemonade config set
-      port={{ lemonade_setup_port }}
       log_level={{ lemonade_setup_log_level }}
       max_loaded_models={{ lemonade_setup_max_loaded_models }}
       ctx_size={{ lemonade_setup_ctx_size }}

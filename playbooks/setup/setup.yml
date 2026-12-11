@@ -24,6 +24,7 @@
         - fio_devel
         - docker_setup
         - registry_client
+        - tinyproxy_setup
         - qemu_setup
       setup-amd:
         - user_setup
@@ -35,6 +36,7 @@
         - rocm_xio_setup
         - uprof_setup
         - claude_setup
+        - tinyproxy_setup
         - amd_llm_exporter
     setup_selected_roles: >-
       {{
@@ -135,7 +137,9 @@
             - rdma_setup
       vars:
         rocm_setup_user: "{{ username }}"  # noqa var-naming
-      when: "'rdma_setup' in setup_selected_roles"
+      when:
+        - "'rdma_setup' in setup_selected_roles"
+        - rdma_setup_enabled | default(true) | bool
       tags:
         - rdma_setup
 
@@ -159,7 +163,9 @@
           remote_user: "{{ username }}"
           tags:
             - uprof_setup
-      when: "'uprof_setup' in setup_selected_roles"
+      when:
+        - "'uprof_setup' in setup_selected_roles"
+        - uprof_setup_enabled | default(true) | bool
       tags:
         - uprof_setup
 
@@ -264,6 +270,19 @@
         - registry_client_enabled | default(false) | bool
       tags:
         - registry_client
+
+    - name: Run tinyproxy_setup
+      ansible.builtin.include_role:
+        name: tinyproxy_setup
+        apply:
+          remote_user: "{{ username }}"
+          tags:
+            - tinyproxy_setup
+      when:
+        - "'tinyproxy_setup' in setup_selected_roles"
+        - tinyproxy_setup_enabled | default(false) | bool
+      tags:
+        - tinyproxy_setup
 
     - name: Run qemu_setup
       ansible.builtin.include_role:

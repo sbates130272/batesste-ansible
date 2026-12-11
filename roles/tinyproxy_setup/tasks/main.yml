@@ -1,0 +1,38 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+- name: Set a fact containing the current roles' path
+  ansible.builtin.set_fact:
+    tinyproxy_setup_calling_role_path_fact: "{{ role_path | default('') }}"
+
+- name: Test the host platform to see if it can support this role
+  ansible.builtin.include_role:
+    name: check_platform
+  vars:
+    calling_role_path: "{{ tinyproxy_setup_calling_role_path_fact }}"  # noqa var-naming
+  when: tinyproxy_setup_calling_role_path_fact | length > 0
+
+- name: Install tinyproxy
+  ansible.builtin.package:
+    name: tinyproxy
+    state: present
+  become: true
+
+- name: Write tinyproxy.conf
+  ansible.builtin.template:
+    src: tinyproxy.conf.j2
+    dest: /etc/tinyproxy/tinyproxy.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: Restart tinyproxy
+
+- name: Enable and start tinyproxy
+  ansible.builtin.service:
+    name: tinyproxy
+    enabled: true
+    state: started
+  become: true
