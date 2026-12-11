@@ -8,6 +8,9 @@ minor_changes:
     is now only installed when claude_setup_api_base_url points at
     localhost.
   - >-
+    lemonade_setup - add lemonade_setup_host to bind lemond to an address
+    other than loopback on hosts that cannot use tailscale serve.
+  - >-
     rocm_setup - add rocm_setup_wsl_use_gpuagent_wsl; on the therock
     stream the stock gpuagent is used on WSL2 and gpuagent-wsl is no
     longer installed.
@@ -19,6 +22,17 @@ minor_changes:
     with the git-crypt symmetric key, and bump the default dotfiles
     version to v1.20.0.
 bugfixes:
+  - >-
+    go_setup - the Go tarball download no longer times out after 10
+    seconds behind a scanning proxy; it is fetched with a longer timeout
+    and retried.
+  - >-
+    lemonade_setup - a fresh install no longer times out waiting for
+    lemond when lemonade_setup_port is not the package default; the role
+    first moves lemond off lemonade_setup_package_port.
+  - >-
+    lemonade_setup - install acl so tasks that become the lemonade user
+    no longer fail on hosts without setfacl.
   - >-
     rocm_setup - gpuagent no longer fails to start on WSL2 with ROCm 10.2,
     where gpuagent-wsl 1.5.3 could not load libamd_smi.
