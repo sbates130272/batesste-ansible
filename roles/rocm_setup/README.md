@@ -144,7 +144,7 @@ Example inventory for a WSL laptop with HIP workloads:
 
 ```yaml
 amd-laptop:
-  ansible_host: 10.0.0.107
+  ansible_host: 10.0.0.249
   ansible_user: stebates
   rocm_setup_wsl: rocdxg
   rocm_setup_install_metrics_exporter: false

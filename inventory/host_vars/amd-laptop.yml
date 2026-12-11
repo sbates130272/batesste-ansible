@@ -33,6 +33,9 @@ fave_packages_wsl_wifi_enable: true
 # Wired address of snoc-strix; do not use the WiFi address (10.0.0.70).
 registry_client_enabled: true
 registry_client_hosts_entry_ip: "10.0.0.242"
+# No docker engine in the distro (Docker Desktop runs on Windows); podman only.
+registry_client_configure_docker: false
+registry_client_configure_podman: true
 
 # Forward proxy the homelan nodes use to reach Claude (dotfiles_proxy_url).
 tinyproxy_setup_enabled: true
@@ -43,13 +46,13 @@ tinyproxy_setup_allow:
   - "::1"
   - 10.0.0.0/24
 
+# No tailscale serve on this host; serve the LAN directly over plain HTTP.
+lemonade_setup_host: 0.0.0.0
 lemonade_setup_port: 13306
 lemonade_setup_llamacpp_backend: rocm
 lemonade_setup_llamacpp_rocm_args: "-fa on -ctk q8_0 -ctv q8_0"
 lemonade_setup_llamacpp_rocm_bin: "latest"
 lemonade_setup_run_rocm_setup: false
-# Tailscale runs natively on Windows on this WSL2 host; run manually:
-#   tailscale serve --bg --https=13305 http://127.0.0.1:13305
 lemonade_setup_tailscale_serve: false
 # gfx1151: same backend set as snoc-strix
 lemonade_setup_backends:
