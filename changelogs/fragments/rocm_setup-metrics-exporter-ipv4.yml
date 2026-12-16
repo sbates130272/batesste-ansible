@@ -3,3 +3,7 @@ bugfixes:
     rocm_setup - the metrics exporter status message no longer fails the
     play on a host whose default_ipv4 fact is empty, such as a WSL2 host in
     mirrored networking mode; it falls back to ansible_host.
+  - >-
+    grafana_setup - an empty default_ipv4 fact no longer fails the play
+    when discovery is off; with discovery on, the role stops with a message
+    asking for grafana_setup_discovery_network.
