@@ -1,0 +1,5 @@
+bugfixes:
+  - >-
+    rocm_setup - the metrics exporter status message no longer fails the
+    play on a host whose default_ipv4 fact is empty, such as a WSL2 host in
+    mirrored networking mode; it falls back to ansible_host.
