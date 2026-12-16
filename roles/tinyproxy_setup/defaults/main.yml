@@ -1,0 +1,18 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+tinyproxy_setup_port: 8888
+tinyproxy_setup_listen: 0.0.0.0
+# Clients allowed to use the proxy (addresses or CIDR subnets). The default
+# is loopback only; add the LAN subnet to serve other hosts.
+tinyproxy_setup_allow:
+  - 127.0.0.1
+  - "::1"
+# Source address for outbound connections; empty lets the kernel choose.
+# Set to 0.0.0.0 to force IPv4 on hosts that have an IPv6 address but no
+# working IPv6 route, where tinyproxy otherwise hangs on the AAAA record.
+tinyproxy_setup_bind: ""
+tinyproxy_setup_timeout: 600
+tinyproxy_setup_max_clients: 100
+tinyproxy_setup_log_level: Info

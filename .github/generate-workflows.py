@@ -838,6 +838,15 @@ jobs:
         ],
         "needs_vault": False,
     },
+    "tinyproxy_setup": {
+        "free_disk_space": False,
+        "extra_vars": {},
+        "verification_commands": [
+            "systemctl is-active tinyproxy",
+            "curl -sf -o /dev/null -x http://127.0.0.1:8888 https://github.com",
+        ],
+        "needs_vault": False,
+    },
     "fio_devel": {
         "free_disk_space": False,
         "extra_vars": {

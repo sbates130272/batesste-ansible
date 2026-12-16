@@ -20,6 +20,11 @@ claude_setup_proxy_upstream: "http://localhost:8000"
 # Default points at the local nginx proxy; override for e.g. AMD's API gateway.
 claude_setup_api_base_url: "http://localhost:{{ claude_setup_proxy_port }}"
 
+# Install the nginx reverse proxy. Only useful when the CLI talks to it, so
+# it is skipped when the base URL points somewhere other than this host.
+claude_setup_install_proxy: >-
+  {{ claude_setup_api_base_url is match('https?://(localhost|127\.0\.0\.1)[:/]') }}
+
 # API key for the LLM backend. Set via vault.
 claude_setup_api_key: "{{ vault_claude_setup_api_key | default('') }}"
 

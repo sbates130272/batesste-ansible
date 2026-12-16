@@ -19,9 +19,13 @@ lemonade_setup_api_key: "{{ vault_lemonade_setup_api_key }}"
 lemonade_setup_admin_api_key: "{{ vault_lemonade_setup_admin_api_key }}"
 
 # Server settings applied via `lemonade config set`.  lemond binds
-# loopback only (127.0.0.1); do NOT set a bind host here — exposure
-# over the tailnet is handled by `tailscale serve`, not lemond.
+# loopback only by default; exposure over the tailnet is handled by
+# `tailscale serve`.  Set lemonade_setup_host to 0.0.0.0 only on a host
+# that cannot use tailscale serve: the API is then plain HTTP on the LAN.
+lemonade_setup_host: localhost
 lemonade_setup_port: 13305
+# Port a freshly installed lemond listens on before it is configured.
+lemonade_setup_package_port: 13305
 lemonade_setup_log_level: "info"
 lemonade_setup_max_loaded_models: 3
 lemonade_setup_ctx_size: 65536

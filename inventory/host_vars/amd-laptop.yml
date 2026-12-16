@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-ansible_host: 10.0.0.107
+ansible_host: 10.0.0.249
 ansible_connection: local
 ansible_user: stebates
 username: stebates
@@ -16,23 +16,43 @@ rocm_setup_wsl_run_hip_check: true
 rocm_setup_install_metrics_exporter: true
 # Skip dotfiles during maintenance — amd-laptop is the dotfiles dev machine.
 # Override with -e dotfiles_deploy=true to force a deploy.
+rdma_setup_enabled: false
+# uProf's postinst builds a kernel module and needs bpffs; neither works on WSL2.
+uprof_setup_enabled: false
+rocm_setup_wsl_win_sdk_path: "/mnt/c/Program Files (x86)/Windows Kits/10/Include/10.0.26100.0"
+# Dotfiles dev machine: track main rather than the role's pinned release.
+user_setup_dotfiles_version: main
 dotfiles_deploy: false
 dotfiles_zscaler: true
 user_setup_dotfiles_zscaler: true
+user_setup_install_amd_ca: true
 fave_packages_uv_system_certs: true
+fave_packages_wsl_wifi_enable: true
 
 # ZScaler breaks Tailscale here; reach the registry by LAN IP + /etc/hosts.
 # Wired address of snoc-strix; do not use the WiFi address (10.0.0.70).
 registry_client_enabled: true
 registry_client_hosts_entry_ip: "10.0.0.242"
+# No docker engine in the distro (Docker Desktop runs on Windows); podman only.
+registry_client_configure_docker: false
+registry_client_configure_podman: true
 
+# Forward proxy the homelan nodes use to reach Claude (dotfiles_proxy_url).
+tinyproxy_setup_enabled: true
+# WSL2 mirrors a global IPv6 address that does not route out.
+tinyproxy_setup_bind: 0.0.0.0
+tinyproxy_setup_allow:
+  - 127.0.0.1
+  - "::1"
+  - 10.0.0.0/24
+
+# No tailscale serve on this host; serve the LAN directly over plain HTTP.
+lemonade_setup_host: 0.0.0.0
 lemonade_setup_port: 13306
 lemonade_setup_llamacpp_backend: rocm
 lemonade_setup_llamacpp_rocm_args: "-fa on -ctk q8_0 -ctv q8_0"
 lemonade_setup_llamacpp_rocm_bin: "latest"
 lemonade_setup_run_rocm_setup: false
-# Tailscale runs natively on Windows on this WSL2 host; run manually:
-#   tailscale serve --bg --https=13305 http://127.0.0.1:13305
 lemonade_setup_tailscale_serve: false
 # gfx1151: same backend set as snoc-strix
 lemonade_setup_backends:

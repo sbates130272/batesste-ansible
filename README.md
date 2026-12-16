@@ -275,6 +275,7 @@ Each role ships a `README.md` with variables, requirements, and usage notes.
 | [rocm_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/rocm_setup/) | AMD ROCm stack install and DKMS configuration |
 | [rocm_xio_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/rocm_xio_setup/) | ROCm XIO storage backend setup |
 | [tmux_scripts](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/tmux_scripts/) | tmux configuration and helper scripts |
+| [tinyproxy_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/tinyproxy_setup/) | tinyproxy forward HTTP proxy install and configuration |
 | [uprof_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/uprof_setup/) | AMD uProf profiler install |
 | [user_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/user_setup/) | User account, SSH keys, and dotfiles bootstrap |
 | [vm_create](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/vm_create/) | Create and configure local VMs via libvirt |

@@ -1,0 +1,12 @@
+# Copyright (c) Advanced Micro Devices, Inc. All rights reserved.
+#
+# SPDX-License-Identifier: MIT
+[Unit]
+Description=Publish the Windows host WiFi signal as a node-exporter textfile metric
+ConditionVirtualization=wsl
+
+[Service]
+Type=oneshot
+Environment=TEXTFILE_DIR={{ fave_packages_wsl_wifi_textfile_dir }}
+ExecStart=/usr/local/bin/wsl-wifi.sh
+User=root

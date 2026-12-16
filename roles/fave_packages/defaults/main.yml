@@ -9,6 +9,12 @@
 # is disabled upstream by default; this enables it.
 fave_packages_node_exporter_extra_args: "--collector.wifi"
 
+# On a WSL2 host, publish the Windows WiFi signal as node-exporter
+# textfile metrics (wsl_wifi_*) from a five-minute timer.  The wifi
+# collector above yields nothing there: the VM has no wireless device.
+fave_packages_wsl_wifi_enable: false
+fave_packages_wsl_wifi_textfile_dir: /var/lib/prometheus/node-exporter
+
 # Per-component enable flags. Set false to skip that component.
 fave_packages_ansible_enable: true         # ansible, ansible-core, ansible-lint via uv
 fave_packages_desktop_enable: true         # emacs-nox, gnuplot, mutt
@@ -67,3 +73,10 @@ fave_packages_uv_tools:
   - pyspelling
   - codespell
   - yamllint
+  - antsibull-changelog
+  - argcomplete
+  - build
+  - cmakelang
+  - doc8
+  - restructuredtext-lint
+  - twine

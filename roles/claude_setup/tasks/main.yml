@@ -67,7 +67,9 @@
     name: nginx
     state: present
   become: true
-  when: not claude_setup_unprivileged | default(false) | bool
+  when:
+    - claude_setup_install_proxy | bool
+    - not claude_setup_unprivileged | default(false) | bool
 
 - name: Deploy the Claude reverse proxy nginx site config
   ansible.builtin.template:
@@ -78,7 +80,9 @@
     mode: "0644"
   become: true
   notify: Reload nginx
-  when: not claude_setup_unprivileged | default(false) | bool
+  when:
+    - claude_setup_install_proxy | bool
+    - not claude_setup_unprivileged | default(false) | bool
 
 - name: Enable the Claude reverse proxy nginx site
   ansible.builtin.file:
@@ -87,7 +91,9 @@
     state: link
   become: true
   notify: Reload nginx
-  when: not claude_setup_unprivileged | default(false) | bool
+  when:
+    - claude_setup_install_proxy | bool
+    - not claude_setup_unprivileged | default(false) | bool
 
 - name: Ensure nginx is started and enabled
   ansible.builtin.systemd:
@@ -95,7 +101,9 @@
     state: started
     enabled: true
   become: true
-  when: not claude_setup_unprivileged | default(false) | bool
+  when:
+    - claude_setup_install_proxy | bool
+    - not claude_setup_unprivileged | default(false) | bool
 
 - name: Flush handlers to apply nginx config
   ansible.builtin.meta: flush_handlers

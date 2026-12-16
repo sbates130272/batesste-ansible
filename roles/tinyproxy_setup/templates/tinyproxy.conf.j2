@@ -1,0 +1,19 @@
+# {{ ansible_managed }}
+User tinyproxy
+Group tinyproxy
+Port {{ tinyproxy_setup_port }}
+Listen {{ tinyproxy_setup_listen }}
+{% if tinyproxy_setup_bind | length > 0 %}
+Bind {{ tinyproxy_setup_bind }}
+{% endif %}
+Timeout {{ tinyproxy_setup_timeout }}
+DefaultErrorFile "/usr/share/tinyproxy/default.html"
+StatFile "/usr/share/tinyproxy/stats.html"
+LogFile "/var/log/tinyproxy/tinyproxy.log"
+LogLevel {{ tinyproxy_setup_log_level }}
+PidFile "/run/tinyproxy/tinyproxy.pid"
+MaxClients {{ tinyproxy_setup_max_clients }}
+{% for client in tinyproxy_setup_allow %}
+Allow {{ client }}
+{% endfor %}
+ViaProxyName "tinyproxy"

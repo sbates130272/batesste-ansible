@@ -10,17 +10,14 @@
     calling_role_path: "{{ amd_llm_exporter_calling_role_path_fact }}"  # noqa var-naming
   when: amd_llm_exporter_calling_role_path_fact | length > 0
 
-- name: Install python3-venv
-  ansible.builtin.package:
-    name: python3-venv
-    state: present
-  become: true
-
 - name: Create amd-llm-exporter system user
   ansible.builtin.user:
     name: "{{ amd_llm_exporter_user }}"
     system: true
     shell: /usr/sbin/nologin
+    # The passwd default (/home/<user>) is never created, which leaves
+    # become_user and uv without a writable home.
+    home: "{{ amd_llm_exporter_install_dir }}"
     create_home: false
   become: true
 
@@ -33,32 +30,30 @@
     mode: "0755"
   become: true
 
-- name: Create Python venv
+- name: Create Python venv with uv
   ansible.builtin.command:
-    cmd: python3 -m venv {{ amd_llm_exporter_install_dir }}/venv
+    cmd: "{{ amd_llm_exporter_uv_bin }} venv {{ amd_llm_exporter_install_dir }}/venv"
     creates: "{{ amd_llm_exporter_install_dir }}/venv/bin/python3"
   become: true
   become_user: "{{ amd_llm_exporter_user }}"
+  environment: "{{ amd_llm_exporter_uv_env }}"
 
-- name: Bootstrap pip in venv
+- name: Install Python dependencies in venv with uv
   ansible.builtin.command:
-    cmd: python3 -m ensurepip --upgrade
-    chdir: "{{ amd_llm_exporter_install_dir }}"
-  become: true
-  become_user: "{{ amd_llm_exporter_user }}"
-  environment:
-    VIRTUAL_ENV: "{{ amd_llm_exporter_install_dir }}/venv"
-    PATH: "{{ amd_llm_exporter_install_dir }}/venv/bin:{{ ansible_facts['env']['PATH'] }}"
-  changed_when: false
-
-- name: Install Python dependencies in venv
-  ansible.builtin.pip:
-    name:
+    argv:
+      - "{{ amd_llm_exporter_uv_bin }}"
+      - pip
+      - install
+      - --python
+      - "{{ amd_llm_exporter_install_dir }}/venv/bin/python3"
       - prometheus-client
       - requests
-    virtualenv: "{{ amd_llm_exporter_install_dir }}/venv"
   become: true
   become_user: "{{ amd_llm_exporter_user }}"
+  environment: "{{ amd_llm_exporter_uv_env }}"
+  register: amd_llm_exporter_uv_pip
+  changed_when: "'Installed' in amd_llm_exporter_uv_pip.stderr"
+  notify: Restart amd-llm-exporter
 
 - name: Deploy exporter script
   ansible.builtin.copy:

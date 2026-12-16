@@ -1,0 +1,5 @@
+minor_changes:
+  - >-
+    fave_packages - add antsibull-changelog, argcomplete, build,
+    cmakelang, doc8, restructuredtext-lint and twine to the default
+    fave_packages_uv_tools list.
