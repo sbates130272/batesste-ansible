@@ -482,6 +482,14 @@
   changed_when: false
   when: grafana_setup_provision_node_exporter_dashboard or grafana_setup_provision_amd_gpu_dashboard
 
+- name: Require a discovery network when scanning for exporters
+  ansible.builtin.assert:
+    that: grafana_setup_discovery_network | trim | length > 0
+    fail_msg: >-
+      grafana_setup_discovery_network is empty because the host has no
+      default_ipv4 fact; set it explicitly, for example 192.168.1.0/24
+  when: grafana_setup_discover_node_exporters or grafana_setup_discover_amd_gpu_exporters
+
 - name: Install nmap for network discovery
   ansible.builtin.package:
     name: nmap
