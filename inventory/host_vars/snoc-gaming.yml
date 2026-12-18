@@ -34,3 +34,8 @@ lemonade_setup_allowed_origins:
 lemonade_setup_backends:
   - llamacpp:rocm
   - llamacpp:vulkan
+
+# Lemonade Nexus mesh phase (off by default).  snoc-gaming is a join node;
+# set lemonade_setup_nexus_enabled: true, lemonade_setup_nexus_genesis_fqdn
+# and the vault trust anchors (root/genesis pubkey) to onboard it.
+lemonade_setup_nexus_mode: join

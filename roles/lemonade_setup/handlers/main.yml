@@ -27,3 +27,10 @@
     state: restarted
     enabled: true
   become: true
+
+- name: Restart lemonade-nexus
+  ansible.builtin.systemd:
+    name: lemonade-nexus.service
+    state: restarted
+    enabled: true
+  become: true

@@ -1,0 +1,37 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Install lemonade-nexus from the pinned GitHub release deb.  The package
+# enables lemonade-nexus.service, nexus-attestd.service and the
+# nexus-updater units but does not start them; the genesis/join task
+# files start the services once configuration exists.
+
+- name: Read the installed lemonade-nexus version
+  ansible.builtin.command:
+    cmd: dpkg-query -W -f='${Version}' lemonade-nexus
+  register: lemonade_setup_nexus_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Download the pinned lemonade-nexus deb
+  ansible.builtin.get_url:
+    url: "{{ lemonade_setup_nexus_deb_url }}"
+    dest: "/var/tmp/{{ lemonade_setup_nexus_deb_filename }}"
+    checksum: "sha256:{{ lemonade_setup_nexus_deb_sha256 }}"
+    mode: "0644"
+  become: true
+  when:
+    - lemonade_setup_nexus_installed.stdout != lemonade_setup_nexus_dpkg_version
+    - not ansible_check_mode
+
+- name: Install the lemonade-nexus deb
+  ansible.builtin.apt:
+    deb: "/var/tmp/{{ lemonade_setup_nexus_deb_filename }}"
+    state: present
+  become: true
+  when:
+    - lemonade_setup_nexus_installed.stdout != lemonade_setup_nexus_dpkg_version
+    - not ansible_check_mode

@@ -1,0 +1,59 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lemonade Nexus mesh phase.  Included from main.yml only when
+# lemonade_setup_nexus_enabled is true.  Nexus is a separate userspace
+# mesh VPN shipped as a GitHub release deb (not the lemonade PPA); it
+# runs alongside lemond and is independent of it until the Nexus-integrated
+# lemond release (upstream PR #3930) lands.
+
+- name: Validate nexus mode
+  ansible.builtin.assert:
+    that:
+      - lemonade_setup_nexus_mode in ['genesis', 'join']
+    fail_msg: >-
+      lemonade_setup_nexus_mode must be one of: genesis, join
+      (got '{{ lemonade_setup_nexus_mode }}')
+
+- name: Install the pinned lemonade-nexus deb
+  ansible.builtin.include_tasks: nexus-install.yml
+
+- name: Bootstrap a new network (genesis)
+  when: lemonade_setup_nexus_mode == 'genesis'
+  block:
+    # nexus-bootstrap creates the node identities, pins the root and
+    # Genesis public keys and writes
+    # /var/lib/lemonade-nexus/lemonade-nexus.json.  The config check
+    # keeps the bootstrap from re-running once the config exists (it
+    # would regenerate identities).
+    - name: Check for an existing nexus configuration
+      ansible.builtin.stat:
+        path: /var/lib/lemonade-nexus/lemonade-nexus.json
+      register: lemonade_setup_nexus_config
+
+    - name: Run nexus-bootstrap for the genesis node
+      ansible.builtin.command:
+        cmd: nexus-bootstrap --install-dns-nat
+      become: true
+      changed_when: true
+      when: not lemonade_setup_nexus_config.stat.exists
+
+    # The package enables the units without starting them; start only
+    # once the configuration exists.  A successful start does not mean
+    # Epoch 1 has formed — that needs five qualifying founders (see the
+    # role README).
+    - name: Enable and start the nexus services
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      become: true
+      loop:
+        - lemonade-nexus.service
+        - nexus-attestd.service
+
+- name: Join an existing network
+  ansible.builtin.include_tasks: nexus-join.yml
+  when: lemonade_setup_nexus_mode == 'join'

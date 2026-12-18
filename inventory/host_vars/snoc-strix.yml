@@ -28,3 +28,8 @@ lemonade_setup_backends:
   - llamacpp:rocm
   - llamacpp:vulkan
   - llamacpp:cpu
+
+# Lemonade Nexus mesh phase (off by default).  snoc-strix is the chosen
+# genesis node; set lemonade_setup_nexus_enabled: true to bootstrap it
+# once the ACME/DNS prerequisites and Epoch 1 quorum are resolved.
+lemonade_setup_nexus_mode: genesis

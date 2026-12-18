@@ -1,0 +1,9 @@
+minor_changes:
+  - >-
+    lemonade_setup - new optional Lemonade Nexus mesh phase, off by
+    default (lemonade_setup_nexus_enabled).  When enabled, the role
+    installs the pinned lemonade-nexus GitHub release deb (verified by
+    sha256) and either bootstraps a new network on the host (genesis) or
+    onboards it to an existing genesis server (join).  Nexus runs
+    alongside lemond and is independent of it until the Nexus-integrated
+    lemond release lands.

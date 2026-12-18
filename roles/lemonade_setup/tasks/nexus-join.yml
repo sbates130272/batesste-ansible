@@ -1,0 +1,60 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Join mode: onboard this host to an existing genesis server.
+# Onboarding is interactive by default — it waits up to 900 s for an
+# administrator to approve the request — so it only runs here when a
+# single-use enrollment token is provided
+# (lemonade_setup_nexus_onboard_token).  Without a token the config is
+# written and the services started, and onboarding is left to the
+# operator (see the role README).
+
+- name: Assert the genesis FQDN is set for join mode
+  ansible.builtin.assert:
+    that:
+      - lemonade_setup_nexus_genesis_fqdn | length > 0
+    fail_msg: >-
+      lemonade_setup_nexus_genesis_fqdn must be set when
+      lemonade_setup_nexus_mode is 'join'
+
+- name: Template the nexus configuration (join mode)
+  ansible.builtin.template:
+    src: lemonade-nexus.json.j2
+    dest: /var/lib/lemonade-nexus/lemonade-nexus.json
+    owner: root
+    group: root
+    mode: "0640"
+  become: true
+  when:
+    - lemonade_setup_nexus_root_pubkey | length > 0
+  notify: Restart lemonade-nexus
+
+# The token is a secret, so the command is not logged.  Onboarding
+# produces this host's own certificate and keys; it never copies another
+# server's security state.
+- name: Onboard to the genesis server (token admission)
+  ansible.builtin.command:
+    cmd: >-
+      runuser -u lemonade-nexus -- /usr/bin/lemonade-nexus
+      --data-root /var/lib/lemonade-nexus/data
+      --config /var/lib/lemonade-nexus/lemonade-nexus.json
+      --root-pubkey {{ lemonade_setup_nexus_root_pubkey }}
+      --onboard-server {{ lemonade_setup_nexus_genesis_fqdn }}
+      --onboard-token {{ lemonade_setup_nexus_onboard_token }}
+  become: true
+  changed_when: true
+  when:
+    - lemonade_setup_nexus_onboard_token | length > 0
+  no_log: true
+
+- name: Enable and start the nexus services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  become: true
+  loop:
+    - lemonade-nexus.service
+    - nexus-attestd.service

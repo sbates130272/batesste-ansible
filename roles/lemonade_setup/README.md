@@ -227,6 +227,51 @@ inference at 1/5th of its hardware's throughput if the right backend is
 not installed. `lemonade_setup_backends` is the fix for that failure
 mode.
 
+### Lemonade Nexus mesh phase
+
+Lemonade Nexus (`lemonade-sdk/lemonade-nexus`) is a self-hosted userspace
+mesh VPN (WireGuard via BoringTun) with cryptographic identity and
+attestation-based security. It ships as a GitHub release deb, **not** the
+lemonade PPA, so this role installs it from a pinned release asset.
+
+The phase is **off by default**. A host opts in with
+`lemonade_setup_nexus_enabled: true`. Nexus runs alongside lemond and is
+independent of it until the Nexus-integrated lemond release (upstream
+PR #3930) lands.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `lemonade_setup_nexus_enabled` | `false` | Opt this host into the mesh phase. |
+| `lemonade_setup_nexus_version` | `"2026.12.13"` | Pinned release. Update together with the sha256. |
+| `lemonade_setup_nexus_deb_sha256` | (per-release) | Digest of the pinned deb; must be updated with the version. |
+| `lemonade_setup_nexus_mode` | `"genesis"` | `genesis` bootstraps a new network; `join` onboards to an existing genesis server. |
+| `lemonade_setup_nexus_genesis_fqdn` | `""` | Certificate FQDN of the genesis server; required for `join`. |
+| `lemonade_setup_nexus_onboard_token` | `""` | Single-use enrollment token for immediate admission on join. Empty skips onboarding (it would otherwise block up to 900 s waiting for admin approval). |
+| `lemonade_setup_nexus_root_pubkey` | vault | Trust anchor for join mode. |
+| `lemonade_setup_nexus_genesis_pubkey` | vault | Trust anchor for join mode. |
+
+**Blockers to be clear-eyed about** (upstream status DEFERRED; see
+`~/Projects/nexus-fleet/README.md`):
+
+1. **Epoch 1 quorum needs five qualifying founders.** Three physical nodes
+   can't form a quorum alone — extra server instances (VMs/containers) or a
+   relaxed rule are needed.
+2. **Tier 1 attestation requires AMD SEV-SNP + COCONUT-SVSM vTPM.** Strix
+   Halo / gfx1201 client APUs will run the mesh but almost certainly won't
+   reach Tier 1.
+3. **ACME/DNS prerequisite.** The API listeners are withheld until a usable
+   Let's Encrypt certificate exists (no plaintext fallback), and the SEIP
+   FQDN must resolve publicly. Verify this before enabling on a
+   Tailscale-only homelab.
+4. **PR #3930** (lemond joins a mesh as an inference device) hasn't landed
+   in a stable lemonade-server release.
+
+The join flow is only partially automated: onboarding runs only when
+`lemonade_setup_nexus_onboard_token` is set (token admission). Without a
+token the config is written and the services started, and onboarding is
+left to the operator. The join config schema (`lemonade-nexus.json.j2`)
+should be verified against the installed nexus version before use.
+
 ## Vault variables required
 
 Add to `playbooks/secrets.yml`:
@@ -234,6 +279,9 @@ Add to `playbooks/secrets.yml`:
 ```yaml
 vault_lemonade_setup_api_key: <key>
 vault_lemonade_setup_admin_api_key: <key>
+# Only for the Lemonade Nexus mesh phase (join mode):
+vault_lemonade_nexus_root_pubkey: <hex Ed25519>
+vault_lemonade_nexus_genesis_pubkey: <base64 Ed25519>
 ```
 
 Both must share the value used in the Prometheus scrape config

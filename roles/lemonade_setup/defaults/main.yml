@@ -124,3 +124,39 @@ lemonade_setup_source_dir: "~/Projects/lemonade"
 lemonade_setup_source_force: false
 
 lemonade_setup_git_ssl_cainfo: /etc/ssl/certs/ca-certificates.crt
+
+# --- Lemonade Nexus mesh phase -------------------------------------------
+# Lemonade Nexus (lemonade-sdk/lemonade-nexus) is a self-hosted userspace
+# mesh VPN (WireGuard via BoringTun).  It ships as a GitHub release deb,
+# NOT the lemonade PPA, so it is installed from a pinned release asset.
+# The phase is off by default; set lemonade_setup_nexus_enabled: true in
+# host_vars to opt a host in.  See the role README for the blockers
+# (Epoch 1 quorum, Tier 1 attestation, ACME/DNS prerequisites) before
+# enabling it anywhere.
+lemonade_setup_nexus_enabled: false
+
+# Pinned release.  lemonade_setup_nexus_deb_sha256 MUST be updated
+# together with the version (the digest is per-release).
+lemonade_setup_nexus_version: "2026.12.13"
+lemonade_setup_nexus_deb_filename: "lemonade-nexus_{{ lemonade_setup_nexus_version }}-1_amd64.deb"
+lemonade_setup_nexus_deb_url: >-
+  https://github.com/lemonade-sdk/lemonade-nexus/releases/download/v{{ lemonade_setup_nexus_version }}/{{ lemonade_setup_nexus_deb_filename }}
+lemonade_setup_nexus_deb_sha256: "d79d94e3fa22d1e93bf2cb00e89181615678e4d342a919972297fd691f5cf0f6"
+# dpkg version string the pinned deb reports (upstream version + debian
+# revision); used to skip the download when the host already matches.
+lemonade_setup_nexus_dpkg_version: "{{ lemonade_setup_nexus_version }}-1"
+
+# "genesis" bootstraps a new network (nexus-bootstrap --install-dns-nat);
+# "join" onboards this host to an existing genesis server.
+lemonade_setup_nexus_mode: "genesis"
+# Certificate FQDN of the genesis server; required when mode is "join".
+lemonade_setup_nexus_genesis_fqdn: ""
+# Single-use enrollment token for immediate admission on join.  When
+# empty, onboarding is skipped (it would otherwise block waiting for an
+# administrator to approve the request, default timeout 900 s).
+lemonade_setup_nexus_onboard_token: ""
+
+# Trust anchors for join mode, from the vault.  Genesis mode generates
+# its own identity via nexus-bootstrap and does not use these.
+lemonade_setup_nexus_root_pubkey: "{{ vault_lemonade_nexus_root_pubkey | default('') }}"
+lemonade_setup_nexus_genesis_pubkey: "{{ vault_lemonade_nexus_genesis_pubkey | default('') }}"

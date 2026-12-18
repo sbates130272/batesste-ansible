@@ -269,3 +269,10 @@
 - name: Configure tailscale serve for lemond
   ansible.builtin.include_tasks: tailscale-serve.yml
   when: lemonade_setup_tailscale_serve
+
+# Lemonade Nexus mesh phase.  Off by default; a host opts in with
+# lemonade_setup_nexus_enabled: true.  Nexus runs alongside lemond and is
+# independent of it until the Nexus-integrated lemond release lands.
+- name: Configure the lemonade-nexus mesh (phase)
+  ansible.builtin.include_tasks: nexus.yml
+  when: lemonade_setup_nexus_enabled | bool
