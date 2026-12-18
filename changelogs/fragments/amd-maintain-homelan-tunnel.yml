@@ -1,7 +1,9 @@
 minor_changes:
   - >-
     amd-maintain playbook - add a homelan_tunnel play that installs a
-    systemd user unit on amd-laptop holding SSH forwards to the hermes
-    dashboard on snoc-beelink and the tailscale serve HTTPS listener of
-    the lemonade web app on snoc-strix, through snoc-beelink at home or
-    snoc-beelink-remote when away.
+    systemd user unit on amd-laptop holding SSH forwards to the tailscale
+    serve HTTPS listeners of the hermes dashboard (the svc:hermes
+    Tailscale Service on snoc-beelink) and the lemonade web app on
+    snoc-strix, through snoc-beelink at home or snoc-beelink-remote when
+    away.  The play lowers net.ipv4.ip_unprivileged_port_start to 443 so
+    the unit can listen on the HTTPS port.

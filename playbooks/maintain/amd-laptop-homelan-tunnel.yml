@@ -4,20 +4,22 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # amd-laptop cannot join the tailnet (it needs the work VPN), so Chrome on
-# Windows reaches the homelan dashboards over SSH forwards instead:
+# Windows reaches the homelan dashboards over SSH forwards instead.  The
+# forwards end at tailscale serve, so the tailnet names and their
+# certificates still apply:
 #
-#   http://localhost:9119                          hermes dashboard
+#   https://hermes.fold-leaffish.ts.net            hermes dashboard
 #   https://snoc-strix.fold-leaffish.ts.net:13307  lemonade web app
 #
-# The lemonade forward ends at tailscale serve on snoc-strix, so the
-# Windows hosts file has to send that name to it.  The file needs an
-# administrator and cannot be written from WSL:
+# The Windows hosts file has to send both names to the forwards.  It needs
+# an administrator and cannot be written from WSL:
 #
-#   127.0.0.1 snoc-strix.fold-leaffish.ts.net
+#   127.0.0.1 hermes.fold-leaffish.ts.net snoc-strix.fold-leaffish.ts.net
 #
-# snoc-beelink must stay out of that file: its name resolves publicly to
-# the Funnel that serves grafana on 443, and a hosts entry would take
-# every port of the name away from it.  That is why hermes is plain HTTP.
+# hermes is a Tailscale Service (svc:hermes) hosted on snoc-beelink, not a
+# port of that node.  The snoc-beelink name must stay out of the hosts
+# file: it resolves publicly to the Funnel that serves grafana on 443, and
+# a hosts entry would take every port of the name away from it.
 #
 # Also imported by amd-maintain.yml.
 #
@@ -39,9 +41,11 @@
     # Windows only relays a port into WSL when WSL holds it on 127.0.0.1,
     # so another loopback address cannot stand in for a free port.
     homelan_tunnel_forwards:
-      # hermes dashboard, on the gateway's own loopback
-      - listen: 9119
-        target: 127.0.0.1:9119
+      # hermes dashboard (svc:hermes).  hermes takes its own address from
+      # webapp.public_url, so the laptop has to use the same port as every
+      # other device: 443.
+      - listen: 443
+        target: hermes.fold-leaffish.ts.net:443
       # lemonade web app.  13305 and 13306 are this laptop's own Lemonade
       # servers; snoc-strix allows the 13307 origin in its host_vars.
       - listen: 13307
@@ -57,6 +61,18 @@
         daemon_reload: true
       environment: "{{ homelan_tunnel_user_env }}"
   tasks:
+    # The hermes forward listens on 443, which only root may bind by
+    # default.  This play's ansible_become is off, hence the task var.
+    - name: Let unprivileged processes bind ports from 443 up
+      ansible.posix.sysctl:
+        name: net.ipv4.ip_unprivileged_port_start
+        value: "443"
+        sysctl_file: /etc/sysctl.d/60-homelan-tunnel.conf
+        reload: true
+      become: true
+      vars:
+        ansible_become: true
+
     - name: Create the systemd user unit directory
       ansible.builtin.file:
         path: ~/.config/systemd/user
