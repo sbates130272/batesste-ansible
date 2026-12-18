@@ -4,17 +4,20 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # amd-laptop cannot join the tailnet (it needs the work VPN), so Chrome on
-# Windows reaches the homelan dashboards over SSH forwards instead.  The
-# forwards end at the tailscale serve listeners, so the tailnet names and
-# their certificates still apply:
+# Windows reaches the homelan dashboards over SSH forwards instead:
 #
-#   https://snoc-beelink.fold-leaffish.ts.net:9119  hermes dashboard
-#   https://snoc-strix.fold-leaffish.ts.net:13307   lemonade web app
+#   http://localhost:9119                          hermes dashboard
+#   https://snoc-strix.fold-leaffish.ts.net:13307  lemonade web app
 #
-# The Windows hosts file has to send both names to the forwards.  It needs
-# an administrator and cannot be written from WSL:
+# The lemonade forward ends at tailscale serve on snoc-strix, so the
+# Windows hosts file has to send that name to it.  The file needs an
+# administrator and cannot be written from WSL:
 #
-#   127.0.0.1 snoc-beelink.fold-leaffish.ts.net snoc-strix.fold-leaffish.ts.net
+#   127.0.0.1 snoc-strix.fold-leaffish.ts.net
+#
+# snoc-beelink must stay out of that file: its name resolves publicly to
+# the Funnel that serves grafana on 443, and a hosts entry would take
+# every port of the name away from it.  That is why hermes is plain HTTP.
 #
 # Also imported by amd-maintain.yml.
 #
@@ -36,9 +39,9 @@
     # Windows only relays a port into WSL when WSL holds it on 127.0.0.1,
     # so another loopback address cannot stand in for a free port.
     homelan_tunnel_forwards:
-      # hermes dashboard
+      # hermes dashboard, on the gateway's own loopback
       - listen: 9119
-        target: snoc-beelink.fold-leaffish.ts.net:9119
+        target: 127.0.0.1:9119
       # lemonade web app.  13305 and 13306 are this laptop's own Lemonade
       # servers; snoc-strix allows the 13307 origin in its host_vars.
       - listen: 13307
