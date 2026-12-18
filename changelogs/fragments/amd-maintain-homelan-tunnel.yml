@@ -1,0 +1,7 @@
+minor_changes:
+  - >-
+    amd-maintain playbook - add a homelan_tunnel play that installs a
+    systemd user unit on amd-laptop holding SSH forwards to the tailscale
+    serve HTTPS listeners of the hermes dashboard on snoc-beelink and the
+    lemonade web app on snoc-strix, through snoc-beelink at home or
+    snoc-beelink-remote when away.

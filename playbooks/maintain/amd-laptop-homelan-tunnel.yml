@@ -1,0 +1,85 @@
+---
+# Copyright (c) Stephen Bates, 2026
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# amd-laptop cannot join the tailnet (it needs the work VPN), so Chrome on
+# Windows reaches the homelan dashboards over SSH forwards instead.  The
+# forwards end at the tailscale serve listeners, so the tailnet names and
+# their certificates still apply:
+#
+#   https://snoc-beelink.fold-leaffish.ts.net:9119  hermes dashboard
+#   https://snoc-strix.fold-leaffish.ts.net:13307   lemonade web app
+#
+# The Windows hosts file has to send both names to the forwards.  It needs
+# an administrator and cannot be written from WSL:
+#
+#   127.0.0.1 snoc-beelink.fold-leaffish.ts.net snoc-strix.fold-leaffish.ts.net
+#
+# Also imported by amd-maintain.yml.
+#
+# ansible-playbook playbooks/maintain/amd-laptop-homelan-tunnel.yml
+
+- name: Forward the homelan dashboards (amd-laptop)
+  hosts: amd-laptop
+  gather_facts: true
+  vars:
+    ansible_connection: local
+    # A user unit; the inventory's ansible_become would make ~ root's home.
+    ansible_become: false
+    # SSH config aliases, tried in order: the LAN address, then the
+    # public one for when the laptop is away from home.
+    homelan_tunnel_gateways:
+      - snoc-beelink
+      - snoc-beelink-remote
+    # Local port on 127.0.0.1, then host:port as the gateway resolves it.
+    # Windows only relays a port into WSL when WSL holds it on 127.0.0.1,
+    # so another loopback address cannot stand in for a free port.
+    homelan_tunnel_forwards:
+      # hermes dashboard
+      - listen: 9119
+        target: snoc-beelink.fold-leaffish.ts.net:9119
+      # lemonade web app.  13305 and 13306 are this laptop's own Lemonade
+      # servers; snoc-strix allows the 13307 origin in its host_vars.
+      - listen: 13307
+        target: snoc-strix.fold-leaffish.ts.net:13305
+    homelan_tunnel_user_env:
+      XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['user_uid'] }}"
+  handlers:
+    - name: Restart homelan-tunnel
+      ansible.builtin.systemd_service:
+        name: homelan-tunnel.service
+        scope: user
+        state: restarted
+        daemon_reload: true
+      environment: "{{ homelan_tunnel_user_env }}"
+  tasks:
+    - name: Create the systemd user unit directory
+      ansible.builtin.file:
+        path: ~/.config/systemd/user
+        state: directory
+        mode: "0755"
+
+    # ~/.local/bin already exists: this control node runs ansible from it.
+    - name: Install the homelan-tunnel script
+      ansible.builtin.template:
+        src: homelan-tunnel.sh.j2
+        dest: ~/.local/bin/homelan-tunnel
+        mode: "0755"
+      notify: Restart homelan-tunnel
+
+    - name: Install the homelan-tunnel user unit
+      ansible.builtin.template:
+        src: homelan-tunnel.service.j2
+        dest: ~/.config/systemd/user/homelan-tunnel.service
+        mode: "0644"
+      notify: Restart homelan-tunnel
+
+    - name: Enable and start homelan-tunnel
+      ansible.builtin.systemd_service:
+        name: homelan-tunnel.service
+        scope: user
+        enabled: true
+        state: started
+        daemon_reload: true
+      environment: "{{ homelan_tunnel_user_env }}"

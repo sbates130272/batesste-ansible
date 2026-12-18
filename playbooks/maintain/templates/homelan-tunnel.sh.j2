@@ -1,0 +1,39 @@
+#!/bin/bash
+# {{ ansible_managed }}
+#
+# Hold SSH forwards to the homelan open through whichever gateway
+# answers.  ssh exits when the connection drops, so systemd starts this
+# again and the gateway is chosen afresh, which is what follows the laptop
+# between home and away.
+
+set -u
+
+ssh_opts=(
+    -o BatchMode=yes
+    -o ConnectTimeout=5
+    -o ExitOnForwardFailure=yes
+    -o ServerAliveInterval=15
+    -o ServerAliveCountMax=3
+)
+
+# A full login rather than a port probe: away from home the LAN name can
+# land on some other host, and only the host key tells them apart.
+gateway=
+for host in {{ homelan_tunnel_gateways | join(' ') }}; do
+    if ssh "${ssh_opts[@]}" "$host" true 2>/dev/null; then
+        gateway=$host
+        break
+    fi
+done
+
+if [ -z "$gateway" ]; then
+    echo "no gateway reachable ({{ homelan_tunnel_gateways | join(', ') }})" >&2
+    exit 1
+fi
+echo "forwarding through $gateway"
+
+exec ssh -N "${ssh_opts[@]}" \
+{% for forward in homelan_tunnel_forwards %}
+    -L 127.0.0.1:{{ forward.listen }}:{{ forward.target }} \
+{% endfor %}
+    "$gateway"

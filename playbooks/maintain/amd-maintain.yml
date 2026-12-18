@@ -36,6 +36,10 @@
     targets: amd-laptop
   tags: dotfiles
 
+- name: Forward the homelan dashboards (amd-laptop)
+  import_playbook: amd-laptop-homelan-tunnel.yml
+  tags: homelan_tunnel
+
 - name: Update amd_hosts (SSH)
   hosts: amd_hosts:!amd-laptop
   gather_facts: true

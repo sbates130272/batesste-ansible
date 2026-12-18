@@ -23,6 +23,11 @@ lemonade_setup_ctx_size: 131072
 lemonade_setup_run_rocm_setup: false
 lemonade_setup_loom_args: "--memory_bytes=83000000000"
 lemonade_setup_tailscale_serve: true
+# amd-laptop browses lemond through an SSH forward on local port 13307
+# (playbooks/maintain/amd-laptop-homelan-tunnel.yml).  The role adds the
+# tailscale serve origin itself.
+lemonade_setup_allowed_origins:
+  - https://snoc-strix.fold-leaffish.ts.net:13307
 # gfx1151: llamacpp-hrx is supported here but benchmarked poorly; excluded.
 lemonade_setup_backends:
   - llamacpp:rocm
