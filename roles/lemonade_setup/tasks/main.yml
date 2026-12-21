@@ -212,6 +212,9 @@
       log_level={{ lemonade_setup_log_level }}
       max_loaded_models={{ lemonade_setup_max_loaded_models }}
       ctx_size={{ lemonade_setup_ctx_size }}
+      global_timeout={{ lemonade_setup_global_timeout }}
+      enable_dgpu_gtt={{ lemonade_setup_enable_dgpu_gtt | lower }}
+      telemetry.usage_log.enabled={{ lemonade_setup_usage_log_enabled | lower }}
       broadcast={{ lemonade_setup_broadcast | lower }}
       inhibit_suspend={{ lemonade_setup_inhibit_suspend | lower }}
       {% if lemonade_setup_allowed_origins_fact | length > 0 %}

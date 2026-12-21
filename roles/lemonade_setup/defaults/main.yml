@@ -29,6 +29,21 @@ lemonade_setup_package_port: 13305
 lemonade_setup_log_level: "info"
 lemonade_setup_max_loaded_models: 3
 lemonade_setup_ctx_size: 65536
+# Timeout in seconds for HTTP, inference, and readiness checks (lemond's
+# own default is 600).  The client side (Hermes) times out at 600 s, so a
+# server that cuts in first turns a slow generation into a client error;
+# hosts whose clients wait longer raise this above their client timeout
+# (snoc-strix: 900).
+lemonade_setup_global_timeout: 600
+# Include GTT in hardware-based model filtering (lemond default false).
+# On unified-memory hosts the GPU maps more than the VRAM carve-out, so
+# without this the catalog can filter out models that do fit.  Left false
+# fleet-wide until a host opts in.
+lemonade_setup_enable_dgpu_gtt: false
+# Local token-usage log: one JSON line per LLM request, daily rollover,
+# bounded retention (lemond default off).  Written to lemond's config
+# directory; opt in per host.
+lemonade_setup_usage_log_enabled: false
 lemonade_setup_broadcast: false
 lemonade_setup_inhibit_suspend: true
 

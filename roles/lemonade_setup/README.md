@@ -63,13 +63,28 @@ alone.
 | `lemonade_setup_package_port`         | `13305`                                |
 | `lemonade_setup_log_level`            | `"info"`                               |
 | `lemonade_setup_max_loaded_models`    | `3`                                    |
-| `lemonade_setup_ctx_size`             | `131072`                               |
+| `lemonade_setup_ctx_size`             | `65536`                                |
+| `lemonade_setup_global_timeout`       | `600`                                  |
+| `lemonade_setup_enable_dgpu_gtt`      | `false`                                |
+| `lemonade_setup_usage_log_enabled`    | `false`                                |
 | `lemonade_setup_broadcast`            | `false`                                |
 | `lemonade_setup_inhibit_suspend`      | `true`                                 |
 | `lemonade_setup_allowed_origins`      | `[]`                                   |
 | `lemonade_setup_llamacpp_backend`     | `"rocm"`                               |
 | `lemonade_setup_run_rocm_setup`       | `true`                                 |
 | `lemonade_setup_start_service`        | `true`                                 |
+
+`lemonade_setup_global_timeout` bounds HTTP, inference and readiness
+checks.  Keep it above the client's timeout: the Hermes client waits 600 s
+for these servers, and a server that cuts in first turns a slow generation
+into a client error.  snoc-strix runs 900 for that reason; other hosts
+inherit lemond's 600 default.
+
+`lemonade_setup_enable_dgpu_gtt` includes GTT in hardware-based model
+filtering — relevant on unified-memory hosts where the GPU maps far more
+than the VRAM carve-out.  `lemonade_setup_usage_log_enabled` turns on
+lemond's local token-usage log (one JSON line per request, daily
+rollover, bounded retention).  Both default to lemond's own values.
 
 ### Authentication
 
