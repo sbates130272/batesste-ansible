@@ -1,0 +1,10 @@
+---
+# Copyright (c) Stephen Bates, 2026
+#
+# SPDX-License-Identifier: Apache-2.0
+# defaults file for editor_setup
+
+# The editor EDITOR and VISUAL are set to, for every user, via
+# /etc/profile.d/editor.sh.  emacs-nox is installed fleet-wide by
+# fave_packages (fave_packages_desktop_enable).
+editor_setup_editor: emacs

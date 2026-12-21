@@ -1,0 +1,41 @@
+---
+# Copyright (c) Stephen Bates, 2026
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Point EDITOR and VISUAL at emacs for every user on the host.  System-wide
+# environment belongs in /etc/profile.d: hosts use stow-managed dotfiles, so
+# ~/.bashrc and ~/.profile are never touched here (see AGENTS.md).
+
+# fave_packages ships emacs-nox on the homelan hosts; warn rather than fail
+# when the editor is missing, so a maintain run is not aborted over it.
+- name: Check that the editor is installed
+  ansible.builtin.command:
+    cmd: which {{ editor_setup_editor }}
+  register: editor_setup_editor_bin
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Warn when the editor is not installed
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: {{ editor_setup_editor }} is not installed on
+      {{ inventory_hostname }}; EDITOR and VISUAL will point at a missing
+      binary.  fave_packages ships emacs-nox — install it or override
+      editor_setup_editor.
+  when: editor_setup_editor_bin.rc != 0
+
+# VISUAL as well as EDITOR: git and friends check VISUAL first, so setting
+# only EDITOR would leave a stray VISUAL=vi in control.
+- name: Write /etc/profile.d/editor.sh
+  ansible.builtin.copy:
+    dest: /etc/profile.d/editor.sh
+    content: |
+      # Managed by ansible editor_setup role
+      export EDITOR={{ editor_setup_editor }}
+      export VISUAL={{ editor_setup_editor }}
+    owner: root
+    group: root
+    mode: "0644"
+  become: true

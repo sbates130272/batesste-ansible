@@ -252,6 +252,7 @@ Each role ships a `README.md` with variables, requirements, and usage notes.
 | [cloud_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/cloud_setup/) | Cloud provider tools and configuration |
 | [consul_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/consul_setup/) | HashiCorp Consul agent install and configuration |
 | [docker_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/docker_setup/) | Docker engine install and user configuration |
+| [editor_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/editor_setup/) | Point EDITOR and VISUAL at emacs via /etc/profile.d |
 | [eideticom_scripts](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/eideticom_scripts/) | Eideticom-specific utility scripts |
 | [fave_packages](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/fave_packages/) | Install preferred apt/pip packages |
 | [fio_devel](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/fio_devel/) | Build fio from source for storage benchmarking |
