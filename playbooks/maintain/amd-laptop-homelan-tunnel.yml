@@ -19,7 +19,9 @@
 # The Windows hosts file has to send the names to the forwards.  It needs
 # an administrator and cannot be written from WSL:
 #
-#   127.0.0.1 hermes.fold-leaffish.ts.net snoc-strix.fold-leaffish.ts.net snoc-gaming.fold-leaffish.ts.net firefly.fold-leaffish.ts.net dograh.fold-leaffish.ts.net
+#   127.0.0.1 hermes.fold-leaffish.ts.net snoc-strix.fold-leaffish.ts.net
+#   127.0.0.1 snoc-gaming.fold-leaffish.ts.net firefly.fold-leaffish.ts.net
+#   127.0.0.1 dograh.fold-leaffish.ts.net
 #
 # hermes, firefly and dograh are Tailscale Services (svc:*) hosted on
 # snoc-beelink, not ports of that node.  The snoc-beelink name must stay
