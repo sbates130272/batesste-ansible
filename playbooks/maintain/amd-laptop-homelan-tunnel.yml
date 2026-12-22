@@ -10,15 +10,20 @@
 #
 #   https://hermes.fold-leaffish.ts.net            hermes dashboard
 #   https://snoc-strix.fold-leaffish.ts.net:13307  lemonade web app
+#   https://snoc-gaming.fold-leaffish.ts.net:13308 lemonade web app
+#   https://firefly.fold-leaffish.ts.net:1080      firefly
+#   https://dograh.fold-leaffish.ts.net:3010       dograh UI
+#                                          :8000   dograh API
+#                                          :19000  dograh MinIO
 #
-# The Windows hosts file has to send both names to the forwards.  It needs
+# The Windows hosts file has to send the names to the forwards.  It needs
 # an administrator and cannot be written from WSL:
 #
-#   127.0.0.1 hermes.fold-leaffish.ts.net snoc-strix.fold-leaffish.ts.net
+#   127.0.0.1 hermes.fold-leaffish.ts.net snoc-strix.fold-leaffish.ts.net snoc-gaming.fold-leaffish.ts.net firefly.fold-leaffish.ts.net dograh.fold-leaffish.ts.net
 #
-# hermes is a Tailscale Service (svc:hermes) hosted on snoc-beelink, not a
-# port of that node.  The snoc-beelink name must stay out of the hosts
-# file: it resolves publicly to the Funnel that serves grafana on 443, and
+# hermes, firefly and dograh are Tailscale Services (svc:*) hosted on
+# snoc-beelink, not ports of that node.  The snoc-beelink name must stay
+# out of the hosts file: it resolves publicly to the Funnel that serves grafana on 443, and
 # a hosts entry would take every port of the name away from it.
 #
 # Also imported by amd-maintain.yml.
@@ -50,6 +55,20 @@
       # servers; snoc-strix allows the 13307 origin in its host_vars.
       - listen: 13307
         target: snoc-strix.fold-leaffish.ts.net:13305
+      # snoc-gaming's lemonade web app, same pattern on the next port.
+      - listen: 13308
+        target: snoc-gaming.fold-leaffish.ts.net:13305
+      # firefly.  443 is taken by hermes, so use the service's 1080 port.
+      - listen: 1080
+        target: firefly.fold-leaffish.ts.net:1080
+      # dograh.  The UI calls the API and MinIO from the browser, so all
+      # three ports are needed, on the same numbers the service uses.
+      - listen: 3010
+        target: dograh.fold-leaffish.ts.net:3010
+      - listen: 8000
+        target: dograh.fold-leaffish.ts.net:8000
+      - listen: 19000
+        target: dograh.fold-leaffish.ts.net:19000
     homelan_tunnel_user_env:
       XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['user_uid'] }}"
   handlers:
