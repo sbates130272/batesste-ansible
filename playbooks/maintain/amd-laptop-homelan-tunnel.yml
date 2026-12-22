@@ -15,6 +15,7 @@
 #   https://dograh.fold-leaffish.ts.net:3010       dograh UI
 #                                          :8000   dograh API
 #                                          :19000  dograh MinIO
+#   127.0.0.1:3478 (snoc-beelink loopback)         dograh call audio relay
 #
 # The Windows hosts file has to send the names to the forwards.  It needs
 # an administrator and cannot be written from WSL:
@@ -71,6 +72,12 @@
         target: dograh.fold-leaffish.ts.net:8000
       - listen: 19000
         target: dograh.fold-leaffish.ts.net:19000
+      # dograh call audio.  WebRTC audio is UDP, which ssh cannot carry, so
+      # the coturn relay in the dograh stack takes it over TCP on
+      # snoc-beelink's own loopback.  dograh tells every browser to dial
+      # turn:127.0.0.1:3478?transport=tcp, so the port must be 3478 here.
+      - listen: 3478
+        target: 127.0.0.1:3478
     homelan_tunnel_user_env:
       XDG_RUNTIME_DIR: "/run/user/{{ ansible_facts['user_uid'] }}"
   handlers:
