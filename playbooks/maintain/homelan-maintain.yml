@@ -176,3 +176,7 @@
       ansible.builtin.apt:
         autoremove: true
       become: true
+
+- name: Forward the homelan dashboards (amd-laptop)
+  import_playbook: amd-laptop-homelan-tunnel.yml
+  tags: homelan_tunnel
