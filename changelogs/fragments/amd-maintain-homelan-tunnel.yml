@@ -4,7 +4,8 @@ minor_changes:
     systemd user unit on amd-laptop holding SSH forwards to the tailscale
     serve HTTPS listeners of the hermes dashboard (the svc:hermes
     Tailscale Service on snoc-beelink) and the lemonade web apps on
-    snoc-strix and snoc-gaming, firefly and the dograh UI, API and MinIO,
+    snoc-strix and snoc-gaming, firefly and the dograh UI, API, MinIO and
+    call-audio relay,
     through snoc-beelink at home or snoc-beelink-remote when away.  The play lowers net.ipv4.ip_unprivileged_port_start to 443 so
     the unit can listen on the HTTPS port.
     The homelan-maintain playbook imports the same play, so run-maintain.sh
