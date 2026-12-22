@@ -92,6 +92,13 @@
     - role: go_setup
       become: true
 
+- name: Enforce the system editor (homelan)
+  hosts: homelan
+  gather_facts: false
+  roles:
+    - role: editor_setup
+      become: true
+
 - name: Housekeeping (homelan)
   hosts: homelan
   gather_facts: false

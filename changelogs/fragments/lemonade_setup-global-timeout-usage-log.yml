@@ -1,0 +1,6 @@
+minor_changes:
+  - >-
+    lemonade_setup - manage global_timeout, enable_dgpu_gtt and the
+    telemetry usage log via new variables defaulting to lemond's own
+    values; snoc-strix declares global_timeout 900 so the server outlives
+    the 600 s Hermes client timeout instead of carrying the value by hand.

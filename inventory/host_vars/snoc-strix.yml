@@ -20,6 +20,10 @@ lemonade_setup_llamacpp_backend: rocm
 lemonade_setup_llamacpp_rocm_args: "-fa on -ctk q8_0 -ctv q8_0"
 lemonade_setup_llamacpp_rocm_bin: "latest"
 lemonade_setup_ctx_size: 131072
+# Hermes' client-side timeout for this provider is 600 s (homesetup
+# models.yaml); keep the server above it so the server never cuts a slow
+# generation in front of the client.  Was set by hand — now declarative.
+lemonade_setup_global_timeout: 900
 lemonade_setup_run_rocm_setup: false
 lemonade_setup_loom_args: "--memory_bytes=83000000000"
 lemonade_setup_tailscale_serve: true

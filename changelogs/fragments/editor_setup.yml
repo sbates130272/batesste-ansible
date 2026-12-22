@@ -1,0 +1,5 @@
+minor_changes:
+  - >-
+    editor_setup - new role: write /etc/profile.d/editor.sh so EDITOR and
+    VISUAL are emacs for every user, and enforce it on the homelan hosts
+    from the maintain playbook on every run.

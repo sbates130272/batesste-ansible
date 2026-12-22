@@ -1,0 +1,19 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+galaxy_info:
+  author: Stephen Bates
+  company: Raithlin Semiconductors
+  role_name: editor_setup
+  description: >-
+    Point EDITOR and VISUAL at emacs for every user via /etc/profile.d.
+  license: Apache-2.0
+  min_ansible_version: "2.15.0"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+        - resolute
+
+dependencies: []
