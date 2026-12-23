@@ -1,0 +1,49 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Off until the batesste-homesetup branch feat/ha-webhook-lemonade-panels is
+# merged: the node's Home Assistant and a Grafana dashboard were deployed from
+# it, and a deploy from main would move Home Assistant back three releases.
+homesetup_deploy_enable: false
+
+# false runs only the --dry-run pass and reports what differs.
+homesetup_deploy_apply: true
+
+# The existing checkout.  Never clone a second copy: host-only files
+# (dograh/.env, *.secrets) sit beside the scripts and Docker Compose names the
+# Dograh project after its directory.
+homesetup_deploy_dir: /home/batesste/Projects/batesste-homesetup
+
+homesetup_deploy_uid: 1000
+
+# Reports in_flight voice calls; Hermes and Dograh are skipped unless it is 0.
+homesetup_deploy_voice_healthz: http://172.17.0.1:8790/healthz
+
+# Only on a run where the image tag in home-assistant.dc.yml changed.
+homesetup_deploy_home_assistant_pull: false
+
+# Run strictly in this order, one at a time (7.5 GiB of RAM, systemd-oomd).
+# Never add --vacuum, --rotate-credentials, --force-download, --no-restart,
+# or --pull for dograh.  requires: skip when that script failed or was skipped.
+homesetup_deploy_scripts:
+  - {name: journald, dir: journald, args: []}
+  - {name: oomd, dir: oomd, args: [--skip-install]}
+  - {name: nginx, dir: nginx, args: []}
+  - {name: prometheus, dir: prometheus, args: []}
+  - {name: emvue-exporter, dir: prometheus/emvue-exporter, args: []}
+  - {name: gh-actions-exporter, dir: prometheus/gh-actions-exporter, args: []}
+  - {name: loki, dir: loki, args: []}
+  - {name: grafana, dir: grafana, args: []}
+  - {name: homebridge, dir: homebridge, args: [--skip-install]}
+  - name: home-assistant
+    dir: home-assistant
+    args: "{{ ['--pull'] if homesetup_deploy_home_assistant_pull | bool else [] }}"
+  - {name: hermes, dir: hermes, args: [], voice_guard: true}
+  - {name: dograh, dir: dograh, args: [], requires: hermes}
+
+# Read-only checks run after the apply pass: [dir, script].
+homesetup_deploy_health_checks:
+  - {name: service_health, dir: hermes/scripts, script: service_health.sh}
+  - {name: verify-tailscale-access, dir: dograh, script: verify-tailscale-access.sh}

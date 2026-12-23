@@ -1,0 +1,120 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+- name: Reset the deploy bookkeeping
+  ansible.builtin.set_fact:
+    homesetup_deploy_failed: []
+    homesetup_deploy_bad: []
+    homesetup_deploy_skipped: []
+
+# Checked in order and stopped at the first failure, so a checkout on a
+# feature branch is never pulled.  Only fixed strings are printed.
+- name: Check the preconditions
+  ansible.builtin.shell:
+    executable: /bin/bash
+    cmd: |
+      set -o pipefail
+      d={{ homesetup_deploy_dir | quote }}
+      git -C "$d" rev-parse --git-dir >/dev/null 2>&1 \
+        || { echo "checkout missing"; exit 1; }
+      [ "$(git -C "$d" branch --show-current)" = main ] \
+        || { echo "1: checkout is not on main"; exit 1; }
+      [ -z "$(git -C "$d" status --porcelain)" ] \
+        || { echo "2: working tree is not clean"; exit 1; }
+      git -C "$d" pull --ff-only >/dev/null 2>&1 \
+        || { echo "3: git pull --ff-only failed"; exit 1; }
+      [ -r "$d/grafana/grafana-server.defaults" ] \
+        || { echo "4: grafana/grafana-server.defaults unreadable"; exit 1; }
+      ! head -c 9 "$d/grafana/grafana-server.defaults" | grep -qa GITCRYPT \
+        || { echo "4: repo git-crypt is locked"; exit 1; }
+      [ -r "$HOME/.secrets.env" ] \
+        || { echo "5: ~/.secrets.env unreadable"; exit 1; }
+      ! head -c 9 "$HOME/.secrets.env" | grep -qa GITCRYPT \
+        || { echo "5: ~/.secrets.env is locked"; exit 1; }
+      echo ok
+  register: homesetup_deploy_pre
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Skip the whole pass when a precondition fails
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: homesetup deploy skipped on {{ inventory_hostname }}:
+      {{ homesetup_deploy_pre.stdout | default('') }}
+      {{ homesetup_deploy_pre.stderr | default('') }}
+  when: homesetup_deploy_pre.rc != 0
+
+- name: Run the deploy pass
+  when: homesetup_deploy_pre.rc == 0
+  block:
+    - name: Check that the user systemd bus works
+      ansible.builtin.command:
+        cmd: systemctl --user is-active hermes-gateway  # noqa: command-instead-of-module
+      environment: &homesetup_env
+        XDG_RUNTIME_DIR: "/run/user/{{ homesetup_deploy_uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ homesetup_deploy_uid }}/bus"
+      register: homesetup_deploy_bus
+      changed_when: false
+      failed_when: homesetup_deploy_bus.rc not in [0, 3, 4]
+      check_mode: false
+
+    - name: Dry-run every script
+      ansible.builtin.include_tasks: script.yml
+      vars:
+        homesetup_deploy_mode: dry-run
+      loop: "{{ homesetup_deploy_scripts }}"
+      loop_control:
+        loop_var: homesetup_script
+        label: "{{ homesetup_script.name }}"
+
+    - name: Apply every script
+      ansible.builtin.include_tasks: script.yml
+      vars:
+        homesetup_deploy_mode: apply
+      loop: "{{ homesetup_deploy_scripts }}"
+      loop_control:
+        loop_var: homesetup_script
+        label: "{{ homesetup_script.name }}"
+      when: homesetup_deploy_apply | bool
+
+    - name: Run the read-only health checks
+      ansible.builtin.command:
+        cmd: "./{{ item.script }}"
+        chdir: "{{ homesetup_deploy_dir }}/{{ item.dir }}"
+      environment: *homesetup_env
+      register: homesetup_deploy_health
+      changed_when: false
+      failed_when: false
+      loop: "{{ homesetup_deploy_health_checks }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: homesetup_deploy_apply | bool and homesetup_deploy_failed | length == 0
+
+    - name: Record failed health checks
+      ansible.builtin.set_fact:
+        homesetup_deploy_failed: "{{ homesetup_deploy_failed + [item.item.name ~ ' (health check)'] }}"
+      loop: "{{ homesetup_deploy_health.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: item.rc is defined and item.rc != 0
+
+    - name: Report the health checks
+      ansible.builtin.debug:
+        msg: "{{ item.item.name }}: {{ (item.stdout_lines | default([]))[-8:] }}"
+      loop: "{{ homesetup_deploy_health.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: item.rc is defined
+
+    - name: Report scripts that were skipped
+      ansible.builtin.debug:
+        msg: "WARNING: skipped: {{ homesetup_deploy_skipped | join('; ') }}"
+      when: homesetup_deploy_skipped | length > 0
+
+    - name: Fail the play when any script failed
+      ansible.builtin.fail:
+        msg: "homesetup deploy failures: {{ homesetup_deploy_failed | join(', ') }}"
+      when: homesetup_deploy_failed | length > 0

@@ -60,6 +60,16 @@
   vars:
     targets: homelan
 
+- name: Deploy the batesste-homesetup services (snoc-beelink)
+  hosts: snoc-beelink
+  gather_facts: false
+  # Group vars set ansible_become, which overrides become: false.
+  vars:
+    ansible_become: false
+  roles:
+    - role: homesetup_deploy
+  tags: homesetup_deploy
+
 - name: Update tmux scripts (homelan)
   hosts: homelan
   gather_facts: true

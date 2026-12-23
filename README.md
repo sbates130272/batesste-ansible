@@ -262,6 +262,7 @@ Each role ships a `README.md` with variables, requirements, and usage notes.
 | [go_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/go_setup/) | Install Go from the official go.dev tarball |
 | [grafana_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/grafana_setup/) | Grafana, Prometheus, and Node Exporter stack |
 | [hashicorp_repo](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/hashicorp_repo/) | Add HashiCorp APT repository and GPG key (shared utility role) |
+| [homesetup_deploy](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/homesetup_deploy/) | Run the batesste-homesetup deploy scripts so a node matches main |
 | [kernel_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/kernel_setup/) | Custom kernel build and install |
 | [lemonade_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/lemonade_setup/) | Lemonade clipboard tool setup |
 | [mutt_setup](https://galaxy.ansible.com/ui/repo/published/sbates130272/batesste/content/role/mutt_setup/) | Mutt email client configuration |
