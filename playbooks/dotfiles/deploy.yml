@@ -18,7 +18,8 @@
       when: not (dotfiles_deploy | default(true) | bool)
 
     # Read-only.  Runs before the clone/update below, whose force option
-    # throws away local edits.  Only fixed-format lines are collected: file
+    # throws away edits to tracked files (untracked files and stashes survive
+    # it, so they are reported but never block the deploy).  Only fixed-format lines are collected: file
     # names, short hashes and commit subjects, never file contents.
     - name: Look for dotfiles work that is not on a remote
       ansible.builtin.shell:
@@ -28,7 +29,8 @@
           d={{ dotfiles_dir | quote }}
           command -v git >/dev/null || { echo "ABSENT"; exit 0; }
           [ -d "$d/.git" ] || { echo "ABSENT"; exit 0; }
-          git -C "$d" status --porcelain | sed -n '1,50p' | sed 's/^/DIRTY /'
+          git -C "$d" status --porcelain --untracked-files=no | sed -n '1,50p' | sed 's/^/DIRTY /'
+          git -C "$d" ls-files --others --exclude-standard | sed -n '1,30p' | sed 's/^/UNTRACKED /'
           git -C "$d" log --format='%h %s' HEAD --not --remotes | sed -n '1,20p' | sed 's/^/HEADONLY /'
           git -C "$d" log --format='%h %s' --branches --not --remotes | sed -n '1,20p' | sed 's/^/UNPUSHED /'
           git -C "$d" stash list | sed -n '1,10p' | sed 's/^/STASH /'
@@ -40,6 +42,7 @@
     - name: Classify the dotfiles checkout
       ansible.builtin.set_fact:
         dotfiles_dirty: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^DIRTY ') | map('regex_replace', '^DIRTY ', '') | list }}"
+        dotfiles_untracked: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^UNTRACKED ') | map('regex_replace', '^UNTRACKED ', '') | list }}"
         dotfiles_headonly: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^HEADONLY ') | map('regex_replace', '^HEADONLY ', '') | list }}"
         dotfiles_unpushed: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^UNPUSHED ') | map('regex_replace', '^UNPUSHED ', '') | list }}"
         dotfiles_stashes: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^STASH ') | map('regex_replace', '^STASH ', '') | list }}"
@@ -283,7 +286,7 @@
     - name: Summarise the hosts with unsaved dotfiles work
       ansible.builtin.debug:
         msg: |-
-          WARNING: DOTFILES AT RISK ON {{ _risky | length }} HOST(S).
+          WARNING: DOTFILES NOT SAVED TO GIT ON {{ _risky | length }} HOST(S).
           {% for h in _risky %}
           {{ h }} ({{ 'deploy SKIPPED' if hostvars[h].dotfiles_will_skip | default(false) | bool else 'deploy ran' }}):
           {% if hostvars[h].dotfiles_check_failed | default(false) | bool %}
@@ -291,6 +294,9 @@
           {% endif %}
           {% for l in hostvars[h].dotfiles_dirty | default([]) %}
             uncommitted: {{ l }}
+          {% endfor %}
+          {% for l in hostvars[h].dotfiles_untracked | default([]) %}
+            untracked (kept by the deploy, not in git): {{ l }}
           {% endfor %}
           {% for l in hostvars[h].dotfiles_headonly | default([]) %}
             commit on HEAD, not on any remote: {{ l }}
@@ -302,12 +308,18 @@
             stash: {{ l }}
           {% endfor %}
           {% endfor %}
-          Commit and push these, then rerun.  Use -e dotfiles_dirty_policy=warn to deploy anyway.
+          Commit and push these.  A skipped host is only skipped for uncommitted changes or commits
+          on HEAD that no remote has; -e dotfiles_dirty_policy=warn deploys over those anyway.
       vars:
         _risky: >-
           {%- set r = [] -%}
           {%- for h in ansible_play_hosts_all -%}
-          {%- if hostvars[h].dotfiles_at_risk | default(false) | bool -%}{%- set _ = r.append(h) -%}{%- endif -%}
+          {%- set hv = hostvars[h] -%}
+          {%- if hv.dotfiles_at_risk | default(false) | bool
+                 or hv.dotfiles_untracked | default([]) | length > 0
+                 or hv.dotfiles_stashes | default([]) | length > 0 -%}
+          {%- set _ = r.append(h) -%}
+          {%- endif -%}
           {%- endfor -%}
           {{ r }}
       when:

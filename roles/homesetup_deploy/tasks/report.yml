@@ -1,0 +1,13 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Run last in a maintain playbook.  main.yml only records failures: failing
+# there would take the host out of every later play, and with a single
+# target host would abort the whole run.
+
+- name: Fail when any homesetup script failed
+  ansible.builtin.fail:
+    msg: "homesetup deploy failures: {{ homesetup_deploy_failed | join(', ') }}"
+  when: homesetup_deploy_failed | default([]) | length > 0

@@ -91,7 +91,7 @@
       loop: "{{ homesetup_deploy_health_checks }}"
       loop_control:
         label: "{{ item.name }}"
-      when: homesetup_deploy_apply | bool and homesetup_deploy_failed | length == 0
+      when: homesetup_deploy_apply | bool
 
     - name: Record failed health checks
       ansible.builtin.set_fact:
@@ -113,8 +113,3 @@
       ansible.builtin.debug:
         msg: "WARNING: skipped: {{ homesetup_deploy_skipped | join('; ') }}"
       when: homesetup_deploy_skipped | length > 0
-
-    - name: Fail the play when any script failed
-      ansible.builtin.fail:
-        msg: "homesetup deploy failures: {{ homesetup_deploy_failed | join(', ') }}"
-      when: homesetup_deploy_failed | length > 0

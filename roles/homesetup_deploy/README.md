@@ -9,9 +9,9 @@ Run the `batesste-homesetup` deploy scripts on a node, one at a time, so the nod
 - Skips the whole pass, changing nothing, unless the existing checkout is on `main`, clean, fast-forwards, and both git-crypt stores (repo and `~/.secrets.env`) are unlocked
 - Dry-run pass over every script first (output is kept in the log), then an apply pass
 - Strictly sequential: the node has little RAM and systemd-oomd kills services under pressure
-- A failed script is not retried; independent scripts carry on and the play fails at the end with the list
+- A failed script is not retried; independent scripts carry on, and the run fails at its very end (`tasks_from: report.yml`, last play of the maintain playbook) with the list
 - `dograh` is skipped when `hermes` fails or is skipped; both are skipped when a voice call is in flight
-- Runs `service_health.sh` and `verify-tailscale-access.sh` after a clean apply pass
+- Runs `service_health.sh` and `verify-tailscale-access.sh` after the apply pass, even when a script failed
 - Never passes `--vacuum`, `--rotate-credentials`, `--force-download` or `--no-restart`, and never `--pull` to dograh
 
 ## Requirements

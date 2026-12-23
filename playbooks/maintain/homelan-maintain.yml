@@ -197,3 +197,18 @@
 - name: Forward the homelan dashboards (amd-laptop)
   import_playbook: amd-laptop-homelan-tunnel.yml
   tags: homelan_tunnel
+
+# The deploy play above only records failures, so the rest of the run is
+# not cut short.  Fail here, once everything else has been done.
+- name: Fail the run when a homesetup script failed (snoc-beelink)
+  hosts: snoc-beelink
+  gather_facts: false
+  vars:
+    ansible_become: false
+  tasks:
+    - name: Report the homesetup deploy result
+      ansible.builtin.include_role:
+        name: homesetup_deploy
+        tasks_from: report.yml
+      when: homesetup_deploy_enable | default(false) | bool
+  tags: homesetup_deploy
