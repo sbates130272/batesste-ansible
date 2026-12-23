@@ -67,6 +67,7 @@ alone.
 | `lemonade_setup_global_timeout`       | `600`                                  |
 | `lemonade_setup_enable_dgpu_gtt`      | `false`                                |
 | `lemonade_setup_usage_log_enabled`    | `false`                                |
+| `lemonade_setup_rocm_channel`         | `""`                                   |
 | `lemonade_setup_broadcast`            | `false`                                |
 | `lemonade_setup_inhibit_suspend`      | `true`                                 |
 | `lemonade_setup_allowed_origins`      | `[]`                                   |
@@ -85,6 +86,8 @@ filtering — relevant on unified-memory hosts where the GPU maps far more
 than the VRAM carve-out.  `lemonade_setup_usage_log_enabled` turns on
 lemond's local token-usage log (one JSON line per request, daily
 rollover, bounded retention).  Both default to lemond's own values.
+`lemonade_setup_rocm_channel` (`stable` or `nightly`, lemond >= 2026.52.0)
+pins the ROCm build channel; empty leaves lemond's default.
 
 ### Authentication
 

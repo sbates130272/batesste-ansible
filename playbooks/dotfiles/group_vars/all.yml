@@ -8,3 +8,9 @@ dotfiles_force: false
 dotfiles_zscaler: false
 dotfiles_git_ssl_cainfo: /etc/ssl/certs/ca-certificates.crt
 dotfiles_install_prereqs: false
+# What to do on a remote host whose dotfiles checkout holds work that the
+# forced checkout would discard (uncommitted changes, or commits on HEAD that
+# no remote has).  skip: leave that host alone and report it; warn: report it
+# and deploy anyway.  A local-connection host is never skipped: its checkout
+# is not touched by the deploy.
+dotfiles_dirty_policy: skip

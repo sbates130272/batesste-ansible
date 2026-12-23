@@ -19,6 +19,8 @@ rocm_setup_gtt_allow_above_90_percent: true
 lemonade_setup_llamacpp_backend: rocm
 lemonade_setup_llamacpp_rocm_args: "-fa on -ctk q8_0 -ctv q8_0"
 lemonade_setup_llamacpp_rocm_bin: "latest"
+lemonade_setup_rocm_channel: stable
+lemonade_setup_usage_log_enabled: true
 lemonade_setup_ctx_size: 131072
 # Hermes' client-side timeout for this provider is 600 s (homesetup
 # models.yaml); keep the server above it so the server never cuts a slow

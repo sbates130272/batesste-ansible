@@ -1,0 +1,7 @@
+minor_changes:
+  - >-
+    user_setup - clone the dotfiles to ~/.batesste-dotfiles by default
+    (user_setup_dotfiles_dest), the path the dotfiles deploy playbook already
+    uses, instead of ~/.dotfiles.  An existing ~/.dotfiles is moved there
+    when ~/.batesste-dotfiles does not exist, so its contents are kept; run
+    install.sh --force afterwards to repoint the stow links.

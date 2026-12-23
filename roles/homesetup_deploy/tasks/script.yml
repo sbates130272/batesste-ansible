@@ -1,0 +1,105 @@
+---
+# Copyright (c) Stephen Bates. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# One script in one mode (homesetup_script, homesetup_deploy_mode).
+# homesetup_deploy_bad holds the names of scripts that failed or were
+# skipped; those, and anything that requires them, do not run.
+
+- name: Work out whether to run the script
+  ansible.builtin.set_fact:
+    homesetup_deploy_blocked: >-
+      {{ homesetup_script.name in homesetup_deploy_bad
+         or (homesetup_script.requires | default('')) in homesetup_deploy_bad }}
+
+# Hermes restarts the gateway, which would cut off a voice call.  Dograh
+# follows it, so it is skipped too.
+- name: Check that no voice call is in progress
+  ansible.builtin.uri:
+    url: "{{ homesetup_deploy_voice_healthz }}"
+    return_content: true
+    status_code: [200, 503]
+  register: homesetup_deploy_voice
+  failed_when: false
+  check_mode: false
+  when:
+    - not homesetup_deploy_blocked | bool
+    - homesetup_deploy_mode == 'apply'
+    - homesetup_script.voice_guard | default(false)
+
+- name: Skip the script while a voice call is in progress
+  ansible.builtin.set_fact:
+    homesetup_deploy_bad: "{{ homesetup_deploy_bad + [homesetup_script.name] }}"
+    homesetup_deploy_skipped: >-
+      {{ homesetup_deploy_skipped
+         + [homesetup_script.name ~ ' (voice call in progress or healthz unreachable)'] }}
+    homesetup_deploy_blocked: true
+  when:
+    - not homesetup_deploy_blocked | bool
+    - homesetup_deploy_mode == 'apply'
+    - homesetup_script.voice_guard | default(false)
+    - (homesetup_deploy_voice.json | default({})).in_flight | default(-1) != 0
+
+- name: Skip the script because its prerequisite did not pass
+  ansible.builtin.set_fact:
+    homesetup_deploy_bad: "{{ homesetup_deploy_bad + [homesetup_script.name] }}"
+    homesetup_deploy_skipped: >-
+      {{ homesetup_deploy_skipped
+         + [homesetup_script.name ~ ' (' ~ homesetup_script.requires ~ ' did not pass)'] }}
+  when:
+    - homesetup_deploy_blocked | bool
+    - homesetup_script.name not in homesetup_deploy_bad
+
+# The dry run writes nothing, so it also runs under --check.
+- name: "Dry-run {{ homesetup_script.name }}"
+  ansible.builtin.command:
+    argv: "{{ ['./deploy.sh'] + (homesetup_script.args | list) + ['--dry-run'] }}"
+    chdir: "{{ homesetup_deploy_dir }}/{{ homesetup_script.dir }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ homesetup_deploy_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ homesetup_deploy_uid }}/bus"
+  register: homesetup_deploy_dry
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when:
+    - not homesetup_deploy_blocked | bool
+    - homesetup_deploy_mode == 'dry-run'
+
+- name: "Apply {{ homesetup_script.name }}"
+  ansible.builtin.command:
+    argv: "{{ ['./deploy.sh'] + (homesetup_script.args | list) }}"
+    chdir: "{{ homesetup_deploy_dir }}/{{ homesetup_script.dir }}"
+  environment:
+    XDG_RUNTIME_DIR: "/run/user/{{ homesetup_deploy_uid }}"
+    DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ homesetup_deploy_uid }}/bus"
+  register: homesetup_deploy_app
+  changed_when: false
+  failed_when: false
+  when:
+    - not homesetup_deploy_blocked | bool
+    - homesetup_deploy_mode == 'apply'
+
+- name: Pick the result
+  ansible.builtin.set_fact:
+    homesetup_deploy_run: "{{ homesetup_deploy_dry if homesetup_deploy_mode == 'dry-run' else homesetup_deploy_app }}"
+  when: not homesetup_deploy_blocked | bool
+
+- name: "Report {{ homesetup_script.name }} ({{ homesetup_deploy_mode }})"
+  ansible.builtin.debug:
+    msg: "{{ (homesetup_deploy_run.stdout_lines | default([])) + (homesetup_deploy_run.stderr_lines | default([])) }}"
+  when:
+    - not homesetup_deploy_blocked | bool
+    - homesetup_deploy_run.rc is defined
+
+- name: Record a failure of the script
+  ansible.builtin.set_fact:
+    homesetup_deploy_bad: "{{ homesetup_deploy_bad + [homesetup_script.name] }}"
+    homesetup_deploy_failed: >-
+      {{ homesetup_deploy_failed
+         + [homesetup_script.name ~ ' (' ~ homesetup_deploy_mode ~ ', rc=' ~ homesetup_deploy_run.rc ~ ')'] }}
+  when:
+    - not homesetup_deploy_blocked | bool
+    - homesetup_deploy_run.rc is defined
+    - homesetup_deploy_run.rc != 0

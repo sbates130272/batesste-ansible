@@ -1,0 +1,6 @@
+minor_changes:
+  - >-
+    homesetup_deploy - new role: run the batesste-homesetup deploy scripts on
+    snoc-beelink (dry-run pass, then apply) from the homelan maintain
+    playbook.  Off by default (homesetup_deploy_enable) until the node's
+    branch-only Home Assistant and Grafana changes are merged to main.

@@ -17,6 +17,54 @@
       ansible.builtin.meta: end_host
       when: not (dotfiles_deploy | default(true) | bool)
 
+    # Read-only.  Runs before the clone/update below, whose force option
+    # throws away edits to tracked files (untracked files and stashes survive
+    # it, so they are reported but never block the deploy).  Only fixed-format lines are collected: file
+    # names, short hashes and commit subjects, never file contents.
+    - name: Look for dotfiles work that is not on a remote
+      ansible.builtin.shell:
+        executable: /bin/bash
+        cmd: |
+          set -o pipefail
+          d={{ dotfiles_dir | quote }}
+          command -v git >/dev/null || { echo "ABSENT"; exit 0; }
+          [ -d "$d/.git" ] || { echo "ABSENT"; exit 0; }
+          git -C "$d" status --porcelain --untracked-files=no | sed -n '1,50p' | sed 's/^/DIRTY /'
+          git -C "$d" ls-files --others --exclude-standard | sed -n '1,30p' | sed 's/^/UNTRACKED /'
+          git -C "$d" log --format='%h %s' HEAD --not --remotes | sed -n '1,20p' | sed 's/^/HEADONLY /'
+          git -C "$d" log --format='%h %s' --branches --not --remotes | sed -n '1,20p' | sed 's/^/UNPUSHED /'
+          git -C "$d" stash list | sed -n '1,10p' | sed 's/^/STASH /'
+      register: _dotfiles_risk_out
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Classify the dotfiles checkout
+      ansible.builtin.set_fact:
+        dotfiles_dirty: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^DIRTY ') | map('regex_replace', '^DIRTY ', '') | list }}"
+        dotfiles_untracked: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^UNTRACKED ') | map('regex_replace', '^UNTRACKED ', '') | list }}"
+        dotfiles_headonly: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^HEADONLY ') | map('regex_replace', '^HEADONLY ', '') | list }}"
+        dotfiles_unpushed: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^UNPUSHED ') | map('regex_replace', '^UNPUSHED ', '') | list }}"
+        dotfiles_stashes: "{{ _dotfiles_risk_out.stdout_lines | select('match', '^STASH ') | map('regex_replace', '^STASH ', '') | list }}"
+        dotfiles_check_failed: "{{ _dotfiles_risk_out.rc != 0 }}"
+
+    - name: Decide whether the dotfiles deploy would lose work
+      ansible.builtin.set_fact:
+        dotfiles_at_risk: >-
+          {{ dotfiles_check_failed | bool
+             or dotfiles_dirty | length > 0
+             or dotfiles_headonly | length > 0 }}
+        dotfiles_will_skip: >-
+          {{ ansible_connection != 'local'
+             and dotfiles_dirty_policy | default('skip') == 'skip'
+             and (dotfiles_check_failed | bool
+                  or dotfiles_dirty | length > 0
+                  or dotfiles_headonly | length > 0) }}
+
+    - name: Leave a dotfiles checkout with unsaved work alone
+      ansible.builtin.meta: end_host
+      when: dotfiles_will_skip | bool
+
   tasks:
     - name: Install prerequisites
       ansible.builtin.package:
@@ -228,3 +276,52 @@
     - name: Show install.sh output
       ansible.builtin.debug:
         msg: "{{ install_result.stdout_lines + install_result.stderr_lines }}"
+
+# Every host's tasks above may have ended early, so the report is its own play.
+# It only warns: failing here would stop the later plays on these hosts.
+- name: Report dotfiles work that is not committed or pushed
+  hosts: "{{ targets }}"
+  gather_facts: false
+  tasks:
+    - name: Summarise the hosts with unsaved dotfiles work
+      ansible.builtin.debug:
+        msg: |-
+          WARNING: DOTFILES NOT SAVED TO GIT ON {{ _risky | length }} HOST(S).
+          {% for h in _risky %}
+          {{ h }} ({{ 'deploy SKIPPED' if hostvars[h].dotfiles_will_skip | default(false) | bool else 'deploy ran' }}):
+          {% if hostvars[h].dotfiles_check_failed | default(false) | bool %}
+            could not inspect the checkout
+          {% endif %}
+          {% for l in hostvars[h].dotfiles_dirty | default([]) %}
+            uncommitted: {{ l }}
+          {% endfor %}
+          {% for l in hostvars[h].dotfiles_untracked | default([]) %}
+            untracked (kept by the deploy, not in git): {{ l }}
+          {% endfor %}
+          {% for l in hostvars[h].dotfiles_headonly | default([]) %}
+            commit on HEAD, not on any remote: {{ l }}
+          {% endfor %}
+          {% for l in hostvars[h].dotfiles_unpushed | default([]) %}
+            unpushed on a local branch: {{ l }}
+          {% endfor %}
+          {% for l in hostvars[h].dotfiles_stashes | default([]) %}
+            stash: {{ l }}
+          {% endfor %}
+          {% endfor %}
+          Commit and push these.  A skipped host is only skipped for uncommitted changes or commits
+          on HEAD that no remote has; -e dotfiles_dirty_policy=warn deploys over those anyway.
+      vars:
+        _risky: >-
+          {%- set r = [] -%}
+          {%- for h in ansible_play_hosts_all -%}
+          {%- set hv = hostvars[h] -%}
+          {%- if hv.dotfiles_at_risk | default(false) | bool
+                 or hv.dotfiles_untracked | default([]) | length > 0
+                 or hv.dotfiles_stashes | default([]) | length > 0 -%}
+          {%- set _ = r.append(h) -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {{ r }}
+      when:
+        - inventory_hostname == ansible_play_hosts_all[0]
+        - _risky | length > 0

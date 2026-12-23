@@ -1,0 +1,5 @@
+minor_changes:
+  - >-
+    lemonade_setup - add lemonade_setup_rocm_channel (stable or nightly,
+    lemond >= 2026.52.0) to pin the ROCm build channel; snoc-strix and
+    snoc-gaming pin stable and enable the local usage log.
