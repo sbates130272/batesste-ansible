@@ -50,7 +50,10 @@ user_setup_dotfiles_enable: true
 user_setup_dotfiles_repo: "https://github.com/sbates130272/batesste-dotfiles.git"
 
 # Local clone destination on the target host
-user_setup_dotfiles_dest: "{{ user_setup_home }}/Projects/batesste-dotfiles"
+user_setup_dotfiles_dest: "{{ user_setup_home }}/.batesste-dotfiles"
+
+# Earlier versions cloned here; moved to the path above if that does not exist
+user_setup_dotfiles_legacy_dest: "{{ user_setup_home }}/.dotfiles"
 
 # Space-separated list of stow packages to install via install.sh
 user_setup_dotfiles_packages: "bash git gh"
@@ -58,7 +61,7 @@ user_setup_dotfiles_packages: "bash git gh"
 
 When `user_setup_dotfiles_enable` is `true`:
 
-- `~/Projects/batesste-dotfiles` is cloned and kept up to date
+- `~/.batesste-dotfiles` is cloned and kept up to date
 - GNU `stow` is installed and `install.sh` is run for the configured packages
 - The `DEBIAN_FRONTEND` blockinfile is skipped (the stowed `.bashrc` already exports it)
 

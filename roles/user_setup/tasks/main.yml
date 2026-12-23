@@ -278,6 +278,36 @@
     - user_setup_dotfiles_enable | default(false) | bool
     - user_setup_dotfiles_version == "latest"
 
+- name: Look for a dotfiles checkout at the legacy path
+  ansible.builtin.stat:
+    path: "{{ user_setup_dotfiles_legacy_dest }}"
+  register: user_setup_dotfiles_legacy
+  vars:
+    ansible_become: false
+  when: user_setup_dotfiles_enable | default(false) | bool
+
+- name: Look for a dotfiles checkout at the current path
+  ansible.builtin.stat:
+    path: "{{ user_setup_dotfiles_dest }}"
+  register: user_setup_dotfiles_current
+  vars:
+    ansible_become: false
+  when: user_setup_dotfiles_enable | default(false) | bool
+
+# Moved, not re-cloned, so work in the old checkout is kept.  The stow links
+# still point at the old path until install.sh runs with --force.
+- name: Move the legacy dotfiles checkout to the current path
+  ansible.builtin.command:
+    cmd: "mv {{ user_setup_dotfiles_legacy_dest | quote }} {{ user_setup_dotfiles_dest | quote }}"
+  vars:
+    ansible_become: false
+  changed_when: true
+  when:
+    - user_setup_dotfiles_enable | default(false) | bool
+    - user_setup_dotfiles_legacy.stat.exists
+    - not user_setup_dotfiles_legacy.stat.islnk
+    - not user_setup_dotfiles_current.stat.exists
+
 - name: Clone batesste-dotfiles repo
   ansible.builtin.git:
     repo: "{{ user_setup_dotfiles_repo }}"
