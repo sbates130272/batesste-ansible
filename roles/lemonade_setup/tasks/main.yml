@@ -220,6 +220,9 @@
       {% if lemonade_setup_allowed_origins_fact | length > 0 %}
       allowed_origins={{ lemonade_setup_allowed_origins_fact | join(',') | quote }}
       {% endif %}
+      {% if lemonade_setup_rocm_channel %}
+      rocm_channel={{ lemonade_setup_rocm_channel }}
+      {% endif %}
       llamacpp.backend={{ lemonade_setup_llamacpp_backend }}
       {% if lemonade_setup_llamacpp_backend == 'rocm' %}
       llamacpp.rocm_bin={{ lemonade_setup_llamacpp_rocm_bin }}

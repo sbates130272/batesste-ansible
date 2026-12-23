@@ -44,6 +44,9 @@ lemonade_setup_enable_dgpu_gtt: false
 # bounded retention (lemond default off).  Written to lemond's config
 # directory; opt in per host.
 lemonade_setup_usage_log_enabled: false
+# ROCm build channel lemond installs from: "stable" or "nightly" (needs
+# lemond >= 2026.52.0).  Empty leaves lemond's own default untouched.
+lemonade_setup_rocm_channel: ""
 lemonade_setup_broadcast: false
 lemonade_setup_inhibit_suspend: true
 
