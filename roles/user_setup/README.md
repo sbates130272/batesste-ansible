@@ -14,6 +14,7 @@ access to things like [GitHub][github].
 - Configures SSH keys for authentication
 - Sets up timezone configuration
 - Configures emacs editor
+- Removes and blocks snap **by default** (see [Snap Removal](#snap-removal))
 - Optionally displays driver overrides in Message of the Day (MOTD)
 
 ## Role Variables
@@ -32,6 +33,9 @@ user_setup_vm_fstab: false
 
 # Enable MOTD showing driver overrides (Ubuntu 24.04+)
 user_setup_motd: false
+
+# Remove snapd, mask its units and delete all snap data
+user_setup_disable_snap: true
 
 # SSH key filename stem (e.g. id_rsa, id_ed25519)
 user_setup_ssh_key_name: id_rsa
@@ -84,6 +88,35 @@ unencrypted. Store `vault_hf_token` in Ansible Vault and reference it:
 ```yaml
 user_setup_hf_token: "{{ vault_hf_token | default('') }}"
 ```
+
+### Snap Removal
+
+> **Warning:** this is enabled by default and deletes data. Any snaps
+> installed on the host, and their system-wide data, are lost.
+
+When `user_setup_disable_snap` is `true` (the default), the role will:
+
+- Remove the `snapd` package
+- Mask the `snapd`, `snapd.socket` and `snapd.seeded` systemd units, so that
+  installing `snapd` again later does not reactivate it
+- Delete `/snap`, `/var/snap` and `/var/lib/snapd`
+
+On hosts that need snap, opt out **before** the first run of the role:
+
+```yaml
+user_setup_disable_snap: false
+```
+
+Setting it to `false` afterwards does not undo the removal. To get snap back,
+unmask the units and reinstall the package by hand; the deleted data cannot be
+recovered:
+
+```bash
+sudo systemctl unmask snapd snapd.socket snapd.seeded
+sudo apt install snapd
+```
+
+These tasks are skipped when `user_setup_unprivileged` is `true`.
 
 ### Driver Overrides MOTD
 
